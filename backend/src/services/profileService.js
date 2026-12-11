@@ -8,6 +8,7 @@ function normalizeProjects(projects = []) {
     description: project.description?.trim() || '',
     github_link: project.githubUrl?.trim() || '',
     screenshot_url: project.screenshotUrl?.trim() || '',
+    verification_status: ['draft', 'pending', 'mentor_verified', 'institution_verified'].includes(project.verificationStatus) ? project.verificationStatus : 'draft',
     position,
   }))
 }
@@ -36,7 +37,8 @@ export async function saveProfile(userId, profile) {
 
     const projects = normalizeProjects(profile.projects)
     const skills = normalizeSkills(profile.skills)
-    if (projects.length) await transaction('projects').insert(projects.map((project) => ({ ...project, user_id: userId })))
+    let savedProjects = projects
+    if (projects.length) savedProjects = await transaction('projects').insert(projects.map((project) => ({ ...project, user_id: userId }))).returning(['id', 'title', 'description', 'github_link', 'screenshot_url', 'verification_status'])
     if (skills.length) await transaction('skills').insert(skills.map((skill) => ({ ...skill, user_id: userId })))
     const templateName = profile.templateName || 'Canvas'
     const template = await transaction('templates').where({ name: templateName, active: true }).first()
@@ -52,7 +54,7 @@ export async function saveProfile(userId, profile) {
       photoUrl: user.photo_url,
       template: { id: template.id, name: template.name, settings: {} },
       templateName: template.name,
-      projects: projects.map((project) => ({ title: project.title, description: project.description, githubUrl: project.github_link, screenshotUrl: project.screenshot_url })),
+      projects: savedProjects.map((project) => ({ id: project.id, title: project.title, description: project.description, githubUrl: project.github_link, screenshotUrl: project.screenshot_url, verificationStatus: project.verification_status })),
       skills: skills.map((skill) => ({ name: skill.skill_name, level: skill.proficiency })),
     }
   })
@@ -71,7 +73,7 @@ export async function assignTemplate(userId, templateId, settings = {}) {
 }
 
 export async function listProjects(userId) {
-  return knex('projects').select('id', 'title', 'description', 'github_link as githubUrl', 'screenshot_url as screenshotUrl', 'position').where({ user_id: userId }).orderBy('position').orderBy('created_at')
+  return knex('projects').select('id', 'title', 'description', 'github_link as githubUrl', 'screenshot_url as screenshotUrl', 'verification_status as verificationStatus', 'position').where({ user_id: userId }).orderBy('position').orderBy('created_at')
 }
 
 export async function listSkills(userId) {

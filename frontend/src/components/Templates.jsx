@@ -13,7 +13,7 @@ export function TemplateA(props) {
   return (
     <div className="portfolio-template template-canvas">
       <BioCard {...props} />
-      <ProjectGrid {...props} projects={props.profile.projects} />
+      <ProjectGrid {...props} projects={props.profile.projects} publicView={props.publicView} />
       <SkillTags {...props} skills={props.profile.skills} />
       <ContactForm />
     </div>
@@ -24,7 +24,7 @@ export function TemplateB(props) {
   return (
     <div className="portfolio-template template-index">
       <div className="index-sidebar"><BioCard {...props} /><SkillTags {...props} skills={props.profile.skills} /></div>
-      <div className="index-main"><ProjectGrid {...props} projects={props.profile.projects} /><ContactForm /></div>
+      <div className="index-main"><ProjectGrid {...props} projects={props.profile.projects} publicView={props.publicView} /><ContactForm /></div>
     </div>
   )
 }

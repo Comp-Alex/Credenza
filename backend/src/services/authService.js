@@ -18,27 +18,31 @@ function publicProfile(user, projects = [], skills = [], template = null) {
     headline: user.headline,
     bio: user.bio,
     location: user.location,
-    photoUrl: user.photo_url,
-    projects: projects.map((project) => ({ id: project.id, title: project.title, description: project.description, githubUrl: project.github_link, screenshotUrl: project.screenshot_url })),
+    photoUrl: typeof user.photo_url === 'string' ? user.photo_url : '',
+    projects: projects.map((project) => ({ id: project.id, title: project.title, description: project.description, githubUrl: project.github_link, screenshotUrl: project.screenshot_url, verificationStatus: project.verification_status || 'draft' })),
     skills: skills.map((skill) => ({ id: skill.id, name: skill.skill_name, level: skill.proficiency })),
     template: template ? { id: template.id, name: template.name, settings: template.settings } : null,
   }
 }
 
 async function loadPortfolio(database, user) {
+  const profileUser = await database('users').where({ id: user.id }).first()
+  if (!profileUser) return publicProfile(user, [], [], null)
+
   const [projects, skills, template] = await Promise.all([
     database('projects').where({ user_id: user.id }).orderBy('position').orderBy('created_at'),
     database('skills').where({ user_id: user.id }).orderBy('position').orderBy('created_at'),
     database('user_templates').join('templates', 'user_templates.template_id', 'templates.id')
       .select('templates.id', 'templates.name', 'user_templates.settings').where('user_templates.user_id', user.id).first(),
   ])
-  return publicProfile(user, projects, skills, template)
+  return publicProfile(profileUser, projects, skills, template)
 }
 
-export async function registerAccount({ displayName, email, password }) {
+export async function registerAccount({ displayName, email, password, accountType = 'applicant' }) {
   const passwordHash = await bcrypt.hash(password, passwordCost)
   return knex.transaction(async (transaction) => {
-    const [user] = await transaction('users').insert({ display_name: displayName, email: email.toLowerCase(), password_hash: passwordHash }).returning(['id', 'display_name', 'email', 'role', 'headline', 'bio', 'location', 'photo_url'])
+    const role = accountType === 'student' ? 'student' : 'applicant'
+    const [user] = await transaction('users').insert({ display_name: displayName, email: email.toLowerCase(), password_hash: passwordHash, role }).returning(['id', 'display_name', 'email', 'role', 'headline', 'bio', 'location', 'photo_url'])
     const defaultTemplate = await transaction('templates').where({ name: 'Canvas', active: true }).first()
     if (defaultTemplate) await transaction('user_templates').insert({ user_id: user.id, template_id: defaultTemplate.id })
     await recordAudit(transaction, user.id, 'account.registered')

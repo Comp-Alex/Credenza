@@ -91,6 +91,7 @@ export const api = {
     logout: () => request('/logout', { method: 'POST' }),
   },
   profile: {
+    public: (userId) => request(`/portfolio/${encodeURIComponent(userId)}`),
     update: (profile) => request('/profile', { method: 'PUT', body: profile }),
   },
   templates: {
@@ -98,6 +99,7 @@ export const api = {
     assign: (templateId, settings = {}) => request('/user/template', { method: 'POST', body: { templateId, settings } }),
   },
   projects: {
+    requestVerification: (id) => request(`/projects/${encodeURIComponent(id)}/verification`, { method: 'POST' }),
     list: (userId) => request(`/projects/${encodeURIComponent(userId)}`),
     create: (project) => request('/projects', { method: 'POST', body: project }),
     update: (id, project) => request(`/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: project }),
@@ -108,6 +110,19 @@ export const api = {
     create: (skill) => request('/skills', { method: 'POST', body: skill }),
     update: (id, skill) => request(`/skills/${encodeURIComponent(id)}`, { method: 'PUT', body: skill }),
     remove: (id) => request(`/skills/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  },
+  ecosystem: {
+    universityRequests: () => request('/university/verification-requests'),
+    reviewRequest: (id, decision, notes = '') => request(`/university/verification-requests/${encodeURIComponent(id)}/review`, { method: 'POST', body: { decision, notes } }),
+    candidates: (filters = {}) => {
+      const params = new URLSearchParams()
+      if (filters.q) params.set('q', filters.q)
+      if (filters.location) params.set('location', filters.location)
+      if (filters.verified) params.set('verified', 'true')
+      const suffix = params.toString() ? `?${params}` : ''
+      return request(`/recruiters/candidates${suffix}`)
+    },
+    saveCandidate: (id) => request(`/recruiters/candidates/${encodeURIComponent(id)}/save`, { method: 'POST' }),
   },
   contact: {
     send: (message) => request('/contact', { method: 'POST', body: message }),

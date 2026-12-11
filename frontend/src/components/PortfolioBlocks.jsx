@@ -1,9 +1,46 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { api } from '../api/client.js'
 import { initials, isGithubUrl, safeHttpUrl } from '../utils/profileUtils.js'
 
 export function BioCard({ profile, editMode, onChange }) {
-  const photoUrl = safeHttpUrl(profile.photoUrl)
+  const photoUrl = profile.photoUrl?.startsWith('data:image/') ? profile.photoUrl : safeHttpUrl(profile.photoUrl)
+  const fileInputRef = useRef(null)
+  const [photoError, setPhotoError] = useState('')
+
+  async function handlePhotoUpload(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setPhotoError('Choose a JPG, PNG, or WebP image.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError('Choose an image smaller than 5 MB.')
+      event.target.value = ''
+      return
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file)
+      const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      const context = canvas.getContext('2d')
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      bitmap.close()
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+      if (dataUrl.length > 900_000) {
+        setPhotoError('This image could not be compressed small enough. Choose a smaller photo.')
+        return
+      }
+      setPhotoError('')
+      onChange({ photoUrl: dataUrl })
+    } catch {
+      setPhotoError('We could not read that photo. Try another image.')
+    }
+  }
 
   return (
     <section className="portfolio-block bio-card" id="about" aria-labelledby="bio-title">
@@ -19,7 +56,12 @@ export function BioCard({ profile, editMode, onChange }) {
               <label>Headline<input value={profile.headline || ''} maxLength={120} onChange={(event) => onChange({ headline: event.target.value })} /></label>
               <label>Bio<textarea value={profile.bio || ''} maxLength={1600} rows={5} onChange={(event) => onChange({ bio: event.target.value })} /></label>
               <label>Location<input value={profile.location || ''} maxLength={100} onChange={(event) => onChange({ location: event.target.value })} /></label>
-              <label>Photo URL<input type="url" value={profile.photoUrl || ''} maxLength={500} placeholder="https://…" onChange={(event) => onChange({ photoUrl: event.target.value })} /></label>
+              <label className="photo-upload-field">Profile photo
+                <span className="photo-upload-preview">{photoUrl ? <img src={photoUrl} alt="Selected profile preview" /> : <span>{initials(profile.displayName)}</span>}</span>
+                <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} />
+                <button type="button" className="photo-upload-action" onClick={() => fileInputRef.current?.click()}>{photoUrl ? 'Change photo' : 'Upload photo'}</button>
+                {photoError && <span className="field-error" role="alert">{photoError}</span>}
+              </label>
             </div>
           ) : (
             <>
@@ -35,7 +77,7 @@ export function BioCard({ profile, editMode, onChange }) {
   )
 }
 
-export function ProjectGrid({ projects = [], editMode, onProjectChange, onAddProject, onRemoveProject, list = false }) {
+export function ProjectGrid({ projects = [], editMode, onProjectChange, onAddProject, onRemoveProject, onRequestVerification, publicView = false, list = false }) {
   return (
     <section className={`portfolio-block project-grid-block${list ? ' project-list-layout' : ''}`} id="projects" aria-labelledby="portfolio-projects-title">
       <div className="block-heading"><div><p className="block-kicker">02 / SELECTED WORK</p><h2 id="portfolio-projects-title">Projects<span className="bio-period">.</span></h2></div>{editMode && <button className="small-action" type="button" onClick={onAddProject}>+ Add project</button>}</div>
@@ -56,7 +98,15 @@ export function ProjectGrid({ projects = [], editMode, onProjectChange, onAddPro
                   <button className="remove-action" type="button" onClick={() => onRemoveProject(index)}>Remove project</button>
                 </div>
               ) : (
-                <div className="editable-project-copy"><h3>{project.title || 'Untitled project'}</h3><p>{project.description || 'Add a short note about the problem, process, or result.'}</p>{githubUrl && <a className="github-link" href={githubUrl} target="_blank" rel="noreferrer noopener">View on GitHub <span aria-hidden="true">↗</span></a>}</div>
+                <div className="editable-project-copy">
+                  <div className="project-card-kicker"><span>PROJECT / {String(index + 1).padStart(2, '0')}</span>{project.verificationStatus && project.verificationStatus !== 'draft' && <span className={`verification-badge ${project.verificationStatus}`}>{project.verificationStatus === 'pending' ? 'Pending verification' : project.verificationStatus === 'mentor_verified' ? 'Mentor verified' : 'Institution verified'}</span>}</div>
+                  <h3>{project.title || 'Untitled project'}</h3>
+                  <p>{project.description || 'Add a short note about the problem, process, or result.'}</p>
+                  <div className="project-card-actions">
+                    {githubUrl && <a className="github-link" href={githubUrl} target="_blank" rel="noreferrer noopener">View on GitHub <span aria-hidden="true">↗</span></a>}
+                    {!publicView && project.id && project.verificationStatus !== 'mentor_verified' && project.verificationStatus !== 'institution_verified' && <button className="verification-action" type="button" disabled={project.verificationStatus === 'pending'} onClick={() => onRequestVerification?.(index, project.id)}>{project.verificationStatus === 'pending' ? 'Requested' : 'Request verification'}</button>}
+                  </div>
+                </div>
               )}
             </article>
           )

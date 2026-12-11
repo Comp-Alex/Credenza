@@ -57,6 +57,7 @@ export function LoginForm({ onAuthenticated, onSwitch, onCancel }) {
 export function RegisterForm({ onAuthenticated, onSwitch, onCancel }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [accountType, setAccountType] = useState('applicant')
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -85,7 +86,7 @@ export function RegisterForm({ onAuthenticated, onSwitch, onCancel }) {
     setBusy(true)
     setError('')
     try {
-      const session = await api.auth.register({ displayName, email, password })
+      const session = await api.auth.register({ displayName, email, password, accountType })
       if (!session?.user) throw new Error('We could not create your account. Please try again.')
       onAuthenticated(session)
     } catch (requestError) {
@@ -98,6 +99,7 @@ export function RegisterForm({ onAuthenticated, onSwitch, onCancel }) {
   return (
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <p className="block-kicker">MAKE IT YOURS</p><h2 id="auth-title">Create your space<span className="bio-period">.</span></h2><p className="auth-description">A home for the work you want the world to see.</p>
+      <fieldset className="account-type-fieldset"><legend>I am registering as</legend><div className="account-type-options"><label className={accountType === 'applicant' ? 'is-selected' : ''}><input type="radio" name="accountType" value="applicant" checked={accountType === 'applicant'} onChange={() => setAccountType('applicant')} /><span>Possible applicant</span></label><label className={accountType === 'student' ? 'is-selected' : ''}><input type="radio" name="accountType" value="student" checked={accountType === 'student'} onChange={() => setAccountType('student')} /><span>Student</span></label></div></fieldset>
       <AuthField label="Display name" name="displayName" autoComplete="name" maxLength={80} required />
       <AuthField label="Email" name="email" type="email" autoComplete="email" maxLength={254} required />
       <AuthField label="Password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required />

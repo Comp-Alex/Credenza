@@ -117,6 +117,8 @@ Auth cookies are HttpOnly; the React app never reads JWTs. Mutating API requests
 
 Use two Vercel projects from the same Git repository:
 
+> `vercel.json` at the repository root is for a frontend-only deployment. It does not create or connect a backend service. The backend must be deployed as its own Vercel project with `backend` as the Root Directory.
+
 1. **Frontend project:** Set the Root Directory to `frontend`. Vercel detects Vite; the build command is `npm run build` and the output directory is `dist`.
 2. **API project:** Set the Root Directory to `backend`. Vercel detects the Express app exported from `src/app.js` and deploys it as a Node.js function.
 3. **Database:** Provision managed PostgreSQL 16+ (for example, through a Vercel Marketplace integration). Use its pooled connection string and place the database in a region close to the API project.

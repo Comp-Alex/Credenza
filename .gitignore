@@ -4,3 +4,5 @@
 !**/.env.example
 frontend/dist/
 coverage/
+.vercel
+.env*

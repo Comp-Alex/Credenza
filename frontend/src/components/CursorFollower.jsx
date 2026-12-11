@@ -77,6 +77,12 @@ export default function CursorFollower({ overlay = false }) {
       if (!(event.target instanceof Element)) return
       lastPointerTargetInteractive = Boolean(event.target.closest('a, button, [role="button"]'))
       cursor.classList.toggle('is-interactive', lastPointerTargetInteractive)
+      const label = cursor.querySelector('.custom-cursor__label')
+      if (label) {
+        if (event.target.closest('.project-card, .profile-card')) label.textContent = 'EXPLORE'
+        else if (event.target.closest('a, button')) label.textContent = 'OPEN'
+        else label.textContent = 'VIEW'
+      }
     }
 
     const handlePointerLeave = () => cursor.classList.remove('is-visible')

@@ -17,7 +17,7 @@ export function validateProfile(profile) {
   if (!profile.displayName?.trim()) return 'Add a display name before saving.'
   if (profile.displayName.length > 80) return 'Keep your display name under 80 characters.'
   if ((profile.bio || '').length > 1600) return 'Keep your bio under 1,600 characters.'
-  if (profile.photoUrl && !safeHttpUrl(profile.photoUrl)) return 'The profile photo must use an HTTP or HTTPS URL.'
+  if (profile.photoUrl && !profile.photoUrl.startsWith('data:image/') && !safeHttpUrl(profile.photoUrl)) return 'The profile photo must be an uploaded image or use an HTTP or HTTPS URL.'
 
   for (const project of profile.projects || []) {
     if (!project.title?.trim()) return 'Give each project a title before saving.'

@@ -33,10 +33,9 @@ function signAccessToken(user) {
 }
 
 function signRefreshToken(user, familyId) {
-  return jwt.sign({ type: 'refresh' }, env.refreshSecret, {
+  return jwt.sign({ type: 'refresh', familyId }, env.refreshSecret, {
     subject: user.id,
     jwtid: randomUUID(),
-    familyId,
     issuer: tokenIssuer,
     audience: tokenAudience,
     expiresIn: refreshLifetimeSeconds,

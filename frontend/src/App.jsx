@@ -4,13 +4,16 @@ import AuthDialog from './components/AuthDialog.jsx'
 import CursorFollower from './components/CursorFollower.jsx'
 import { ContactForm } from './components/PortfolioBlocks.jsx'
 import UserDashboard from './components/UserDashboard.jsx'
+import EcosystemWorkspace from './components/EcosystemWorkspace.jsx'
+import PublicPortfolio from './components/PublicPortfolio.jsx'
 import './App.css'
 import './components/Workspace.css'
 
 const navigation = [
   { label: 'About', href: '#about', icon: 'about' },
-  { label: 'Projects', href: '#projects', icon: 'projects' },
-  { label: 'Skills', href: '#skills', icon: 'skills' },
+  { label: 'Universities', href: '#universities', icon: 'location' },
+  { label: 'Recruiters', href: '#recruiters', icon: 'projects' },
+  { label: 'Pricing', href: '#pricing', icon: 'skills' },
   { label: 'Contact', href: '#contact', icon: 'contact' },
 ]
 
@@ -91,21 +94,43 @@ function SectionHeading({ index, aside }) {
   return <div className="section-heading"><p className="section-index">{index}</p><span className="section-line" /><p className="section-aside">{aside}</p></div>
 }
 
-function TemplatePreview() {
+function TemplatePreview({ profile = null }) {
   const [flipped, setFlipped] = useState(false)
+  const cardRef = useRef(null)
+
+  function handlePointerMove(event) {
+    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const card = cardRef.current
+    if (!card) return
+    const bounds = card.getBoundingClientRect()
+    const x = (event.clientX - bounds.left) / bounds.width
+    const y = (event.clientY - bounds.top) / bounds.height
+    card.style.setProperty('--tilt-y', `${((x - 0.5) * 12).toFixed(2)}deg`)
+    card.style.setProperty('--tilt-x', `${((0.5 - y) * 10).toFixed(2)}deg`)
+  }
+
+  const displayName = profile?.displayName?.trim() || ''
+  const project = Array.isArray(profile?.projects) ? profile.projects.find((item) => item.title?.trim()) : null
+  const skills = Array.isArray(profile?.skills) ? profile.skills.filter((item) => item.name?.trim()).slice(0, 3) : []
+  const templateName = profile?.template?.name || profile?.templateName || 'Canvas'
+
+  function resetTilt() {
+    cardRef.current?.style.setProperty('--tilt-y', '0deg')
+    cardRef.current?.style.setProperty('--tilt-x', '0deg')
+  }
 
   return (
-    <button className={`profile-card portfolio-spotlight${flipped ? ' is-flipped' : ''}`} type="button" aria-label={flipped ? 'Flip template preview back' : 'Flip template preview'} aria-pressed={flipped} onClick={() => setFlipped((value) => !value)}>
+    <button ref={cardRef} className={`profile-card portfolio-spotlight${flipped ? ' is-flipped' : ''}`} type="button" aria-label={flipped ? 'Flip template preview back' : 'Flip template preview'} aria-pressed={flipped} onPointerMove={handlePointerMove} onPointerLeave={resetTilt} onClick={() => setFlipped((value) => !value)}>
       <span className="card-inner">
         <span className="card-face card-front">
-          <span className="card-topline"><span>TEMPLATE / CANVAS</span><span className="card-led" /></span>
+          <span className="card-topline"><span>{`TEMPLATE / ${templateName.toUpperCase()}`}</span><span className="card-led" /></span>
           <span className="focus-art" aria-hidden="true"><span className="focus-orbit focus-orbit-one" /><span className="focus-orbit focus-orbit-two" /><span className="focus-core">01</span><span className="focus-node focus-node-one" /><span className="focus-node focus-node-two" /><span className="focus-node focus-node-three" /></span>
-          <span className="card-name">Your story,<br />in focus.</span><span className="card-role">BIO · PROJECTS · SKILLS</span>
+          <span className="card-name">{displayName ? <>{displayName}<br /><span>{project?.title?.trim() || 'Your work'}</span></> : <>Your story,<br />in focus.</>}</span><span className="card-role">{skills.length ? skills.map((skill) => skill.name).join(' · ') : 'BIO · PROJECTS · SKILLS'}</span>
           <span className="card-bottomline"><span>YOURS TO MAKE YOURS</span><span>↗</span></span>
         </span>
         <span className="card-face card-back">
-          <span className="card-topline"><span>TEMPLATE / INDEX</span><span>02 / 02</span></span>
-          <span className="back-heading">Your work,<br />your way.</span>
+          <span className="card-topline"><span>{templateName === 'Index' ? 'TEMPLATE / CANVAS' : 'TEMPLATE / INDEX'}</span><span>02 / 02</span></span>
+          <span className="back-heading">{displayName ? <>{displayName}<br /><span>{project?.title?.trim() || 'Your work'}</span></> : <>Your work,<br />your way.</>}</span>
           <span className="back-copy">Choose a layout, then arrange the sections that tell your story.</span>
           <span className="back-skills"><span>BIO</span><span>PROJECTS</span><span>SKILLS</span></span>
           <span className="card-bottomline"><span>CHOOSE YOUR LAYOUT</span><span>↻</span></span>
@@ -115,17 +140,39 @@ function TemplatePreview() {
   )
 }
 
-function HeroSection() {
+function HeroSection({ onCreatePortfolio, profile }) {
+  const visualRef = useRef(null)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+
+    function updateDepth() {
+      const visual = visualRef.current
+      if (!visual) return
+      const bounds = visual.getBoundingClientRect()
+      const progress = Math.max(-0.5, Math.min(1, 1 - bounds.top / window.innerHeight))
+      visual.style.setProperty('--hero-depth', `${(progress * -18).toFixed(2)}px`)
+    }
+
+    updateDepth()
+    window.addEventListener('scroll', updateDepth, { passive: true })
+    window.addEventListener('resize', updateDepth)
+    return () => {
+      window.removeEventListener('scroll', updateDepth)
+      window.removeEventListener('resize', updateDepth)
+    }
+  }, [])
+
   return (
     <section className="hero page-grid" aria-labelledby="hero-title">
       <Reveal className="hero-copy">
         <p className="eyebrow"><span className="status-light" />A PORTFOLIO, WITH A PULSE</p>
         <h1 id="hero-title">Show the work.<br /><span>Shape what’s next.</span></h1>
         <p className="hero-description">A portfolio platform for students, graduates, and early-career professionals. Bring your skills, projects, and experience together in one polished, credible place.</p>
-        <div className="hero-actions"><a className="button button-primary" href="#projects">Explore the blocks <Icon name="arrow" /></a><a className="text-link" href="#about">How Credenza works <span>↓</span></a></div>
+        <div className="hero-actions"><button className="button button-primary" type="button" onClick={onCreatePortfolio}>Create portfolio <Icon name="arrow" /></button><a className="text-link" href="#projects">Explore portfolios <span>↓</span></a></div>
         <div className="hero-note"><span className="note-rule" />YOUR SKILLS · YOUR STORIES · YOUR WAY</div>
       </Reveal>
-      <Reveal className="hero-visual"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><TemplatePreview /><span className="visual-caption"><span className="caption-dot" />Start with a layout. Make it yours.</span><span className="visual-index">FIG. 01 — TEMPLATE PREVIEW</span></Reveal>
+      <Reveal className="hero-visual"><div ref={visualRef} className="hero-depth"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><TemplatePreview profile={profile} /><span className="visual-caption"><span className="caption-dot" />Start with a layout. Make it yours.</span><span className="visual-index">FIG. 01 — TEMPLATE PREVIEW</span></div></Reveal>
       <a className="scroll-cue" href="#about" aria-label="Scroll to about section"><span />SCROLL TO EXPLORE</a>
     </section>
   )
@@ -189,6 +236,44 @@ function SkillsSection() {
   )
 }
 
+function UniversitySection() {
+  return (
+    <section className="audience-section section-shell" id="universities" aria-labelledby="universities-title">
+      <SectionHeading index="05 / UNIVERSITIES" aside="Credentials with institutional confidence" />
+      <Reveal className="audience-layout">
+        <div><p className="eyebrow"><span className="status-light" />BUILT FOR ACADEMIC ECOSYSTEMS</p><h2 id="universities-title">Turn student potential into <span>verified proof.</span></h2></div>
+        <div className="audience-points"><article><span>01</span><h3>Review submissions</h3><p>Mentors and departments can evaluate project evidence in one focused workflow.</p></article><article><span>02</span><h3>Issue credentials</h3><p>Publish institution-backed badges that carry date, reviewer, and linked evidence.</p></article><article><span>03</span><h3>Measure outcomes</h3><p>Track participation, verification activity, and student employability signals.</p></article></div>
+      </Reveal>
+    </section>
+  )
+}
+
+function RecruiterSection() {
+  return (
+    <section className="audience-section recruiter-section section-shell" id="recruiters" aria-labelledby="recruiters-title">
+      <SectionHeading index="06 / RECRUITERS" aside="Find talent with evidence" />
+      <Reveal className="audience-layout">
+        <div><p className="eyebrow"><span className="status-light" />A CLEARER VIEW OF CANDIDATES</p><h2 id="recruiters-title">Hire for capability, <span>not claims.</span></h2></div>
+        <div className="audience-points"><article><span>01</span><h3>Search by proof</h3><p>Filter candidates by school, department, skills, certifications, and verification status.</p></article><article><span>02</span><h3>Compare portfolios</h3><p>Review verified projects and supporting evidence side by side.</p></article><article><span>03</span><h3>Save and contact</h3><p>Build a shortlist and move qualified candidates forward with confidence.</p></article></div>
+      </Reveal>
+    </section>
+  )
+}
+
+function PricingSection({ onCreatePortfolio }) {
+  const plans = [
+    { name: 'Revenue Model (Primary)', price: 'Freemium', detail: 'Give applicants and students a complete way to build and share a portfolio, while premium tools unlock as they grow.', features: ['Verified portfolio and public share link', 'Projects, skills, and profile uploads', 'Premium analytics, templates, and verification tools'] },
+    { name: 'Revenue Model (Secondary)', price: 'Subscription', detail: 'Offer institutions and teams recurring access to verification, portfolio review, and employability insights.', features: ['Institution dashboard and reviewer access', 'Verification workflow and credential records', 'Student participation and employability analytics'] },
+  ]
+  return (
+    <section className="pricing-section section-shell" id="pricing" aria-labelledby="pricing-title">
+      <SectionHeading index="07 / PRICING" aside="Start with what you need" />
+      <Reveal className="pricing-heading"><h2 id="pricing-title">A fair model for <span>every stage.</span></h2></Reveal>
+      <div className="pricing-grid">{plans.map((plan) => <Reveal className="pricing-card" key={plan.name}><p className="plan-name">{plan.name}</p><p className="plan-price">{plan.price}</p><p className="plan-detail">{plan.detail}</p><ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul><button className="button button-primary" type="button" onClick={onCreatePortfolio}>{plan.name.startsWith('Revenue Model (Primary)') ? 'Create portfolio' : 'Request institution access'}<Icon name="arrow" /></button></Reveal>)}</div>
+    </section>
+  )
+}
+
 function ContactSection() {
   return (
     <section className="contact-section section-shell" id="contact" aria-labelledby="contact-title">
@@ -200,48 +285,135 @@ function ContactSection() {
   )
 }
 
+function MotionTicker() {
+  const items = ['VERIFIED PROJECTS', 'REAL SKILLS', 'INSTITUTION BACKED', 'PORTFOLIO PROOF']
+  return (
+    <div className="motion-ticker" aria-label="Credenza credentials">
+      <div className="ticker-track">{[...items, ...items].map((item, index) => <span key={`${item}-${index}`}><i />{item}</span>)}</div>
+    </div>
+  )
+}
+
+function RouteLoader({ label = 'Loading Credenza' }) {
+  return <div className="route-loader" role="status" aria-live="polite"><div className="route-loader-mark"><span>C</span></div><p>{label}</p><span className="route-loader-line" /></div>
+}
+
 function App() {
   const [authMode, setAuthMode] = useState(null)
   const [session, setSession] = useState(null)
-  const [dashboardMode, setDashboardMode] = useState(false)
   const [siteMessage, setSiteMessage] = useState('')
+  const [sessionLoading, setSessionLoading] = useState(true)
+  const portfolioMatch = window.location.pathname.match(/^\/portfolio\/([0-9a-f-]{36})$/i)
+  const publicPortfolioId = portfolioMatch?.[1] || null
+
+  useEffect(() => {
+    const magneticTargets = [...document.querySelectorAll('.button-primary, .header-cta')]
+
+    function moveControl(event) {
+      if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const bounds = event.currentTarget.getBoundingClientRect()
+      const x = event.clientX - bounds.left - bounds.width / 2
+      const y = event.clientY - bounds.top - bounds.height / 2
+      event.currentTarget.style.transform = `translate(${(x * 0.14).toFixed(2)}px, ${(y * 0.16).toFixed(2)}px)`
+    }
+
+    function resetControl(event) {
+      event.currentTarget.style.transform = ''
+    }
+
+    magneticTargets.forEach((target) => {
+      target.addEventListener('pointermove', moveControl)
+      target.addEventListener('pointerleave', resetControl)
+    })
+
+    const sections = [...document.querySelectorAll('main section[id]')]
+    const links = [...document.querySelectorAll('.primary-navigation a[href^="#"]')]
+    const sectionObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (!visible) return
+      links.forEach((link) => link.classList.toggle('is-active', link.getAttribute('href') === `#${visible.target.id}`))
+    }, { rootMargin: '-20% 0px -55%', threshold: [0.05, 0.25, 0.5] })
+    sections.forEach((section) => sectionObserver.observe(section))
+
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0
+      document.documentElement.style.setProperty('--scroll-progress', `${progress}%`)
+    }
+    updateProgress()
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress)
+    return () => {
+      magneticTargets.forEach((target) => {
+        target.removeEventListener('pointermove', moveControl)
+        target.removeEventListener('pointerleave', resetControl)
+      })
+      sectionObserver.disconnect()
+      window.removeEventListener('scroll', updateProgress)
+      window.removeEventListener('resize', updateProgress)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
     api.auth.session().then((currentSession) => {
-      if (active && currentSession?.user) setSession(currentSession)
-    }).catch(() => {})
+      if (active && currentSession?.user) {
+        setSession(currentSession)
+      }
+    }).catch(() => {}).finally(() => {
+      if (active) setSessionLoading(false)
+    })
     return () => { active = false }
   }, [])
 
   function handleAuthenticated(authSession) {
     setSession(authSession)
-    setDashboardMode(true)
     setAuthMode(null)
+  }
+
+  function openOwnPortfolio() {
+    if (session?.user?.id) window.location.assign(`/portfolio/${session.user.id}`)
+  }
+
+  function openPublicPage() {
+    if (window.location.pathname.startsWith('/portfolio/')) window.history.pushState({}, '', '/')
   }
 
   async function handleLogout() {
     try {
       await api.auth.logout()
       setSession(null)
-      setDashboardMode(false)
       setSiteMessage('You are signed out.')
     } catch (error) {
       setSiteMessage(error.message)
     }
   }
 
+  if (sessionLoading && !publicPortfolioId) {
+    return <RouteLoader label="Restoring your workspace" />
+  }
+
+  if (publicPortfolioId) {
+    return <PublicPortfolio userId={publicPortfolioId} />
+  }
+
   return (
     <>
+      <div className="site-intro" aria-hidden="true"><span>C</span><p>CREDENZA</p></div>
+      <div className="scroll-progress" aria-hidden="true" />
       <CursorFollower />
-      <SiteHeader user={session?.user} dashboardMode={dashboardMode} onAuthRequest={setAuthMode} onDashboard={() => setDashboardMode((value) => !value)} onLogout={handleLogout} />
+      {!session?.user && <SiteHeader user={null} dashboardMode={false} onAuthRequest={setAuthMode} onDashboard={() => {}} onLogout={handleLogout} />}
       {siteMessage && <p className="site-notice" role="status" aria-live="polite">{siteMessage}</p>}
-      {session?.user && dashboardMode ? <UserDashboard key={session.user.id} user={session.user} initialProfile={session.profile} onBack={() => setDashboardMode(false)} onLogout={handleLogout} /> : (
+      {session?.user ? (["mentor", "department", "university", "recruiter", "admin"].includes(session.user.role) ? <EcosystemWorkspace key={session.user.id} user={session.user} onBack={openPublicPage} onLogout={handleLogout} /> : <UserDashboard key={session.user.id} user={session.user} initialProfile={session.profile} onBack={openOwnPortfolio} onLogout={handleLogout} />) : (
         <main id="top">
-          <HeroSection />
+          <HeroSection onCreatePortfolio={() => setAuthMode('register')} profile={session?.profile} />
+          <MotionTicker />
           <AboutSection />
           <ProjectsSection />
           <SkillsSection />
+          <UniversitySection />
+          <RecruiterSection />
+          <PricingSection onCreatePortfolio={() => setAuthMode('register')} />
           <ContactSection />
         </main>
       )}

@@ -67,10 +67,33 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
     setStatus({ type: '', message: '' })
   }
 
+  async function requestVerification(index, projectId) {
+    try {
+      const result = await api.projects.requestVerification(projectId)
+      setProfile((current) => ({
+        ...current,
+        projects: current.projects.map((project, projectIndex) => projectIndex === index ? { ...project, verificationStatus: result.project.verificationStatus } : project),
+      }))
+      setStatus({ type: 'success', message: 'Verification has been requested.' })
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message })
+    }
+  }
+
   function selectTemplate(value) {
     setTemplate(value)
     setProfile((current) => ({ ...current, templateName: value === 'index' ? 'Index' : 'Canvas' }))
     setStatus({ type: '', message: '' })
+  }
+
+  async function copyPortfolioLink() {
+    const link = `${window.location.origin}/portfolio/${user.id}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setStatus({ type: 'success', message: 'Shareable portfolio link copied.' })
+    } catch {
+      setStatus({ type: 'error', message: `Copy this portfolio link: ${link}` })
+    }
   }
 
   async function saveProfile() {
@@ -107,6 +130,7 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
     onSkillChange: updateSkill,
     onAddSkill: addSkill,
     onRemoveSkill: removeSkill,
+    onRequestVerification: requestVerification,
   }
   const ActiveTemplate = template === 'canvas' ? TemplateA : TemplateB
 
@@ -120,7 +144,7 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
             <button type="button" className={editMode ? 'is-selected' : ''} aria-pressed={editMode} onClick={() => setEditMode(true)}>Edit</button>
           </div>
           <TemplateSwitcher value={template} onChange={selectTemplate} />
-          {editMode ? <><button className="dashboard-secondary" type="button" onClick={cancelEditing} disabled={busy}>Cancel</button><button className="button button-primary" type="button" onClick={saveProfile} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button></> : <button className="dashboard-secondary" type="button" onClick={onBack}>Public page</button>}
+          {editMode ? <><button className="dashboard-secondary" type="button" onClick={cancelEditing} disabled={busy}>Cancel</button><button className="button button-primary" type="button" onClick={saveProfile} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button></> : <><button className="dashboard-secondary" type="button" onClick={copyPortfolioLink}>Share portfolio</button><button className="dashboard-secondary" type="button" onClick={onBack}>Public page</button></>}
           <button className="dashboard-logout" type="button" onClick={onLogout}>Log out</button>
         </div>
       </div>

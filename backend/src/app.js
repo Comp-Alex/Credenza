@@ -10,6 +10,7 @@ import adminRoutes from './routes/admin.js'
 import authRoutes from './routes/auth.js'
 import contactRoutes from './routes/contact.js'
 import portfolioRoutes from './routes/portfolio.js'
+import ecosystemRoutes from './routes/ecosystem.js'
 import { HttpError } from './utils/HttpError.js'
 
 export const app = express()
@@ -28,7 +29,7 @@ app.use(cors({
     return callback(new HttpError(403, 'This origin is not allowed.'))
   },
 }))
-app.use(express.json({ limit: '64kb', strict: true }))
+app.use(express.json({ limit: '1mb', strict: true }))
 app.use(cookieParser())
 
 app.get('/health', async (_request, response) => {
@@ -41,6 +42,7 @@ app.use('/api', csrfProtection)
 app.use('/api', authRoutes)
 app.use('/api', portfolioRoutes)
 app.use('/api', contactRoutes)
+app.use('/api', ecosystemRoutes)
 app.use('/api', adminRoutes)
 app.use(notFound)
 app.use(errorHandler)

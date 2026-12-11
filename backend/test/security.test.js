@@ -10,6 +10,8 @@ process.env.CLIENT_ORIGINS ||= 'http://localhost:5173'
 const { createCsrfToken, csrfProtection, verifyCsrfToken } = await import('../src/middleware/csrf.js')
 const { HttpError } = await import('../src/utils/HttpError.js')
 const { app } = await import('../src/app.js')
+const { issueTokenPair } = await import('../src/utils/tokens.js')
+const jwt = (await import('jsonwebtoken')).default
 const server = app.listen(0, '127.0.0.1')
 await new Promise((resolve) => server.once('listening', resolve))
 const serverUrl = `http://127.0.0.1:${server.address().port}`
@@ -64,6 +66,21 @@ test('Express issues an HttpOnly CSRF cookie and returns its signed token', asyn
   assert.match(setCookie, /credenza_csrf=/)
   assert.match(setCookie, /HttpOnly/i)
   assert.match(setCookie, /Path=\/api/i)
+})
+
+test('Refresh token issuance includes familyId in the JWT payload', async () => {
+  const inserted = []
+  const mockDatabase = () => ({ insert: async (row) => { inserted.push(row) } })
+  const cookies = []
+  const response = { cookie: (_name, value) => cookies.push(value) }
+  const pair = await issueTokenPair({ id: '67c2a6fd-8fd6-4f0e-a892-6b6b9ec8bd11', role: 'student' }, response, mockDatabase)
+  const claims = jwt.verify(pair.refreshToken, process.env.JWT_REFRESH_SECRET, { issuer: 'credenza-api', audience: 'credenza-web' })
+
+  assert.equal(claims.type, 'refresh')
+  assert.equal(claims.sub, '67c2a6fd-8fd6-4f0e-a892-6b6b9ec8bd11')
+  assert.equal(typeof claims.familyId, 'string')
+  assert.equal(inserted.length, 1)
+  assert.equal(cookies.length, 2)
 })
 
 test('Express blocks mutations without CSRF and validates a token before account creation', async () => {

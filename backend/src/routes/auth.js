@@ -29,6 +29,7 @@ router.post('/register', authLimiter, [
   body('displayName').isString().withMessage('Add a display name.').bail().trim().isLength({ min: 1, max: 80 }).withMessage('Display names must be 1 to 80 characters long.'),
   emailField(),
   passwordField(),
+  body('accountType').optional().isIn(['student', 'applicant']).withMessage('Choose Student or Applicant.'),
 ], validateRequest, async (request, response) => {
   const result = await registerAccount(request.body)
   await issueTokenPair(result.user, response)
