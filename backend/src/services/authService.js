@@ -19,6 +19,7 @@ function publicProfile(user, projects = [], skills = [], template = null) {
     bio: user.bio,
     location: user.location,
     photoUrl: typeof user.photo_url === 'string' ? user.photo_url : '',
+    contactEmail: typeof user.contact_email === 'string' ? user.contact_email : '',
     projects: projects.map((project) => ({ id: project.id, title: project.title, description: project.description, githubUrl: project.github_link, screenshotUrl: project.screenshot_url, verificationStatus: project.verification_status || 'draft' })),
     skills: skills.map((skill) => ({ id: skill.id, name: skill.skill_name, level: skill.proficiency })),
     template: template ? { id: template.id, name: template.name, settings: template.settings } : null,
@@ -42,7 +43,16 @@ export async function registerAccount({ displayName, email, password, accountTyp
   const passwordHash = await bcrypt.hash(password, passwordCost)
   return knex.transaction(async (transaction) => {
     const role = accountType === 'student' ? 'student' : 'applicant'
-    const [user] = await transaction('users').insert({ display_name: displayName, email: email.toLowerCase(), password_hash: passwordHash, role }).returning(['id', 'display_name', 'email', 'role', 'headline', 'bio', 'location', 'photo_url'])
+    const [user] = await transaction('users').insert({
+      display_name: displayName,
+      email: email.toLowerCase(),
+      password_hash: passwordHash,
+      role,
+      headline: '',
+      bio: '',
+      location: '',
+      photo_url: '',
+    }).returning(['id', 'display_name', 'email', 'role', 'headline', 'bio', 'location', 'photo_url'])
     const defaultTemplate = await transaction('templates').where({ name: 'Canvas', active: true }).first()
     if (defaultTemplate) await transaction('user_templates').insert({ user_id: user.id, template_id: defaultTemplate.id })
     await recordAudit(transaction, user.id, 'account.registered')
@@ -53,6 +63,7 @@ export async function registerAccount({ displayName, email, password, accountTyp
 export async function loginAccount({ email, password }, response) {
   const normalizedEmail = email.toLowerCase()
   const user = await knex('users').whereRaw('lower(email) = ?', [normalizedEmail]).first()
+  if (user && (!user.active || user.archived_at)) throw new HttpError(403, 'This account is archived or suspended.')
   const validPassword = await bcrypt.compare(password, user?.password_hash || dummyPasswordHash)
   if (!user || !validPassword) {
     await recordAudit(knex, user?.id, 'auth.login_failed', { emailHash: createHash('sha256').update(normalizedEmail).digest('hex') })

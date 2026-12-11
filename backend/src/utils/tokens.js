@@ -75,7 +75,10 @@ export async function rotateRefreshToken(token, response, database = knex) {
     }
 
     const account = await transaction('users').where({ id: storedToken.user_id }).first()
-    if (!account) return null
+    if (!account || !account.active || account.archived_at) {
+      await transaction('refresh_tokens').where({ family_id: storedToken.family_id }).whereNull('revoked_at').update({ revoked_at: transaction.fn.now() })
+      return null
+    }
     await transaction('refresh_tokens').where({ id: storedToken.id }).update({ revoked_at: transaction.fn.now() })
     const pair = await createTokenPair(transaction, account, storedToken.family_id)
     return { account, pair }

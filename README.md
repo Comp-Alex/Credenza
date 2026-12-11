@@ -2,17 +2,31 @@
 
 **Showcase Your Skills. Build Your Future.**
 
-Credenza is a portfolio platform for students, graduates, and early-career professionals. It helps people present their skills, projects, and experience in a polished, credible portfolio. Inspired by the Italian *credenza* (a sideboard or cabinet), Credenza is built around the idea of presenting your credentials with care and helping bridge education and industry.
+Credenza is a free portfolio platform for students, applicants, graduates, and early-career professionals. Portfolios are free to create and share; verification is the premium service, delivered by Credenza for independent applicants or by subscribed partner universities. Recruiters subscribe to find verified talent.
 
 ## Features
 
 - **Authentication:** Sign up and sign in with bcrypt-hashed passwords and JWTs in HttpOnly cookies.
 - **Portfolio templates:** Switch between Canvas and Index layouts.
-- **Editable content:** Manage a bio, projects, skills, and portfolio template from the dashboard.
+- **Free portfolio:** Manage a profile, projects, skills, certification uploads, public sharing, and Canvas or Index templates.
+- **Verification:** Request project or certification review through Credenza Verified or an active partner university.
+- **Subscriptions:** Annual university and recruiter plans, plus monthly and annual independent-applicant verification plans.
+- **Recruiter workspace:** Subscription-gated candidate search, skill and verification filters, and saved candidates.
 - **Responsive interface:** Layouts and navigation adapt to mobile, tablet, and desktop.
 - **Security:** CSRF and origin checks, input validation, ownership and role checks, parameterized SQL queries, rate limits, and production HTTPS enforcement.
 - **Audit logging:** Record authentication events, portfolio edits, contact submissions, and template changes.
 - **Contact form:** Validate, rate-limit, audit, and store messages in PostgreSQL.
+
+## Business Model
+
+| Audience | Plan | Price | Entitlements |
+| --- | --- | --- | --- |
+| All portfolio owners | Free Portfolio | Free | Portfolio, public URL, profile, skills, projects, certification uploads, Canvas and Index; no verification |
+| Independent applicants | Credenza Verified | ₱99/month or ₱999/year | Admin-reviewed project and certification verification, badge, recruiter priority, reviewer notes, history |
+| Universities | Starter / Professional / Enterprise | ₱25,000/year / ₱50,000/year / Negotiable | Institution dashboard, reviewer queue and accounts, verified institution badge, project/certification review, analytics, employability reports; enrolled students verify at no extra cost |
+| Recruiters | Basic / Professional / Enterprise | ₱15,000/year / ₱35,000/year / Negotiable | Candidate search, skill and verification filters, saved candidates, comparison, verified projects, recruiter analytics, and talent pipeline |
+
+Credenza's primary revenue sources are university subscriptions, recruiter subscriptions, and Credenza Verified. AI portfolio review, QR sharing, premium analytics, enterprise integrations, LMS integrations, and CHED integrations are future opportunities, not current features. Subscription activation is currently admin-reviewed after payment confirmation outside the platform; automated checkout is not configured.
 
 ## Tech Stack
 

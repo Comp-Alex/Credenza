@@ -12,7 +12,6 @@ const testAccounts = [
   { email: 'student@test.credenza.local', displayName: 'Test Student', role: 'student' },
   { email: 'applicant@test.credenza.local', displayName: 'Test Applicant', role: 'applicant' },
   { email: 'mentor@test.credenza.local', displayName: 'Test Mentor', role: 'mentor' },
-  { email: 'department@test.credenza.local', displayName: 'Test Department', role: 'department' },
   { email: 'university@test.credenza.local', displayName: 'Test University', role: 'university' },
   { email: 'recruiter@test.credenza.local', displayName: 'Test Recruiter', role: 'recruiter' },
   { email: 'admin@test.credenza.local', displayName: 'Test Admin', role: 'admin' },

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api/client.js'
 import { validateProfile } from '../utils/profileUtils.js'
 import { TemplateA, TemplateB, TemplateSwitcher } from './Templates.jsx'
@@ -10,6 +10,7 @@ function makeEmptyProfile(user, profile = {}) {
     bio: profile.bio || '',
     location: profile.location || '',
     photoUrl: profile.photoUrl || '',
+    contactEmail: profile.contactEmail || user.email || '',
     templateName: profile.template?.name || profile.templateName || 'Canvas',
     projects: Array.isArray(profile.projects) ? profile.projects : [],
     skills: Array.isArray(profile.skills) ? profile.skills : [],
@@ -23,6 +24,22 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
   const [editMode, setEditMode] = useState(false)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState({ type: '', message: '' })
+  const [certifications, setCertifications] = useState([])
+  const [certificationDraft, setCertificationDraft] = useState({ title: '', issuer: '', issuedOn: '', expiresOn: '', credentialUrl: '', evidenceData: '', evidenceName: '' })
+  const [subscription, setSubscription] = useState(null)
+  const [verificationHistory, setVerificationHistory] = useState([])
+  const [subscriptionBusy, setSubscriptionBusy] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    Promise.allSettled([api.certifications.list(), api.subscriptions.current(), api.verification.history()]).then((results) => {
+      if (!active) return
+      if (results[0].status === 'fulfilled') setCertifications(results[0].value.certifications || [])
+      if (results[1].status === 'fulfilled') setSubscription(results[1].value.subscription)
+      if (results[2].status === 'fulfilled') setVerificationHistory(results[2].value.history || [])
+    })
+    return () => { active = false }
+  }, [])
 
   function updateProfile(patch) {
     setProfile((current) => ({ ...current, ...patch }))
@@ -80,6 +97,70 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
     }
   }
 
+  async function addCertification() {
+    if (!certificationDraft.credentialUrl && !certificationDraft.evidenceData) {
+      setStatus({ type: 'error', message: 'Add a credential link or upload its evidence.' })
+      return
+    }
+    try {
+      const result = await api.certifications.create(certificationDraft)
+      setCertifications((current) => [result.certification, ...current])
+      setCertificationDraft({ title: '', issuer: '', issuedOn: '', expiresOn: '', credentialUrl: '', evidenceData: '', evidenceName: '' })
+      setStatus({ type: 'success', message: 'Certification added to your portfolio.' })
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message })
+    }
+  }
+
+  function readCertificationEvidence(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 700 * 1024) {
+      setStatus({ type: 'error', message: 'Choose a PDF, JPG, PNG, or WebP file under 700 KB.' })
+      event.target.value = ''
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => setCertificationDraft((current) => ({ ...current, evidenceData: String(reader.result), evidenceName: file.name.slice(0, 160) }))
+    reader.onerror = () => setStatus({ type: 'error', message: 'We could not read that file. Try another one.' })
+    reader.readAsDataURL(file)
+  }
+
+  async function requestCertificationVerification(certificationId) {
+    try {
+      const result = await api.certifications.requestVerification(certificationId)
+      setCertifications((current) => current.map((certification) => certification.id === certificationId ? { ...certification, verificationStatus: result.certification.verificationStatus } : certification))
+      const historyResult = await api.verification.history()
+      setVerificationHistory(historyResult.history || [])
+      setStatus({ type: 'success', message: 'Certification verification has been requested.' })
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message })
+    }
+  }
+
+  async function removeCertification(certificationId) {
+    try {
+      await api.certifications.remove(certificationId)
+      setCertifications((current) => current.filter((certification) => certification.id !== certificationId))
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message })
+    }
+  }
+
+  async function requestSubscription(planCode) {
+    setSubscriptionBusy(true)
+    try {
+      await api.subscriptions.request(planCode)
+      const result = await api.subscriptions.current()
+      setSubscription(result.subscription)
+      setStatus({ type: 'success', message: 'Your request is pending admin review and payment confirmation.' })
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message })
+    } finally {
+      setSubscriptionBusy(false)
+    }
+  }
+
   function selectTemplate(value) {
     setTemplate(value)
     setProfile((current) => ({ ...current, templateName: value === 'index' ? 'Index' : 'Canvas' }))
@@ -131,6 +212,14 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
     onAddSkill: addSkill,
     onRemoveSkill: removeSkill,
     onRequestVerification: requestVerification,
+    certifications,
+    certificationDraft,
+    onCertificationDraftChange: (patch) => setCertificationDraft((current) => ({ ...current, ...patch })),
+    onCertificationFileChange: readCertificationEvidence,
+    onAddCertification: addCertification,
+    onRemoveCertification: removeCertification,
+    onRequestCertificationVerification: requestCertificationVerification,
+    verificationEnabled: Boolean(subscription?.verification?.enabled),
   }
   const ActiveTemplate = template === 'canvas' ? TemplateA : TemplateB
 
@@ -149,17 +238,25 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
         </div>
       </div>
       {status.message && <p className={`dashboard-status ${status.type}`} role={status.type === 'error' ? 'alert' : 'status'} aria-live="polite">{status.message}</p>}
+      <section className="subscription-access" aria-label="Portfolio and verification subscription">
+        <div><p className="block-kicker">PORTFOLIO / FREE</p><h2>Portfolio creation is free.</h2><p>Profile, skills, projects, certifications, public sharing, and both templates are included.</p></div>
+        <div className="subscription-entitlement"><span>Verification access</span><strong>{subscription?.verification?.sponsoredBy ? `Partner university: ${subscription.verification.sponsoredBy}` : subscription?.individual?.name || 'Not active'}</strong>{subscription?.verification?.sponsoredBy && <small>Included through your university subscription.</small>}</div>
+        {!subscription?.verification?.enabled && subscription?.latestRequest?.status === 'pending' && <p className="subscription-pending">{subscription.latestRequest.planCode} request awaiting review</p>}
+        {!subscription?.verification?.enabled && subscription?.latestRequest?.status !== 'pending' && <div className="subscription-actions"><button type="button" className="button button-primary" disabled={subscriptionBusy} onClick={() => requestSubscription('credenza-verified-monthly')}>Credenza Verified · ₱99/month</button><button type="button" className="dashboard-secondary" disabled={subscriptionBusy} onClick={() => requestSubscription('credenza-verified-annual')}>₱999/year</button></div>}
+      </section>
       <div className="dashboard-workspace">
         <nav className="dashboard-sidebar" aria-label="Portfolio sections">
           <a href="#about"><span>01</span>Bio</a>
           <a href="#projects"><span>02</span>Projects</a>
           <a href="#skills"><span>03</span>Skills</a>
-          <a href="#contact"><span>04</span>Contact</a>
+          <a href="#certifications"><span>04</span>Certifications</a>
+          <a href="#contact"><span>05</span>Contact</a>
         </nav>
         <div className={`dashboard-preview${editMode ? ' is-editing' : ''}`} aria-busy={busy}>
           <ActiveTemplate {...templateProps} />
         </div>
       </div>
+      {verificationHistory.length > 0 && <section className="verification-history"><div className="block-heading"><div><p className="block-kicker">CREDENZA / REVIEW RECORD</p><h2>Verification history</h2></div></div>{verificationHistory.map((item) => <article key={item.id}><div><strong>{item.projectTitle || item.certificationTitle || 'Evidence'}</strong><span className={`verification-badge ${item.status}`}>{item.status}</span></div><p>{item.reviewNotes || `Submitted for ${item.reviewChannel} review.`}</p><small>{item.reviewerName ? `Reviewed by ${item.reviewerName} · ` : ''}{new Date(item.requestedAt).toLocaleDateString()}</small></article>)}</section>}
     </main>
   )
 }

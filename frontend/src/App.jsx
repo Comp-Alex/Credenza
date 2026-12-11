@@ -5,6 +5,7 @@ import CursorFollower from './components/CursorFollower.jsx'
 import { ContactForm } from './components/PortfolioBlocks.jsx'
 import UserDashboard from './components/UserDashboard.jsx'
 import EcosystemWorkspace from './components/EcosystemWorkspace.jsx'
+import AdminWorkspace from './components/AdminWorkspace.jsx'
 import PublicPortfolio from './components/PublicPortfolio.jsx'
 import './App.css'
 import './components/Workspace.css'
@@ -239,10 +240,10 @@ function SkillsSection() {
 function UniversitySection() {
   return (
     <section className="audience-section section-shell" id="universities" aria-labelledby="universities-title">
-      <SectionHeading index="05 / UNIVERSITIES" aside="Credentials with institutional confidence" />
+      <SectionHeading index="04 / UNIVERSITIES" aside="Credentials with institutional confidence" />
       <Reveal className="audience-layout">
         <div><p className="eyebrow"><span className="status-light" />BUILT FOR ACADEMIC ECOSYSTEMS</p><h2 id="universities-title">Turn student potential into <span>verified proof.</span></h2></div>
-        <div className="audience-points"><article><span>01</span><h3>Review submissions</h3><p>Mentors and departments can evaluate project evidence in one focused workflow.</p></article><article><span>02</span><h3>Issue credentials</h3><p>Publish institution-backed badges that carry date, reviewer, and linked evidence.</p></article><article><span>03</span><h3>Measure outcomes</h3><p>Track participation, verification activity, and student employability signals.</p></article></div>
+        <div className="audience-points"><article><span>01</span><h3>Review submissions</h3><p>Mentors and universities can evaluate project evidence in one focused workflow.</p></article><article><span>02</span><h3>Issue credentials</h3><p>Publish institution-backed badges that carry date, reviewer, and linked evidence.</p></article><article><span>03</span><h3>Measure outcomes</h3><p>Track participation, verification activity, and student employability signals.</p></article></div>
       </Reveal>
     </section>
   )
@@ -251,25 +252,66 @@ function UniversitySection() {
 function RecruiterSection() {
   return (
     <section className="audience-section recruiter-section section-shell" id="recruiters" aria-labelledby="recruiters-title">
-      <SectionHeading index="06 / RECRUITERS" aside="Find talent with evidence" />
+      <SectionHeading index="05 / RECRUITERS" aside="Find talent with evidence" />
       <Reveal className="audience-layout">
         <div><p className="eyebrow"><span className="status-light" />A CLEARER VIEW OF CANDIDATES</p><h2 id="recruiters-title">Hire for capability, <span>not claims.</span></h2></div>
-        <div className="audience-points"><article><span>01</span><h3>Search by proof</h3><p>Filter candidates by school, department, skills, certifications, and verification status.</p></article><article><span>02</span><h3>Compare portfolios</h3><p>Review verified projects and supporting evidence side by side.</p></article><article><span>03</span><h3>Save and contact</h3><p>Build a shortlist and move qualified candidates forward with confidence.</p></article></div>
+        <div className="audience-points"><article><span>01</span><h3>Search by proof</h3><p>Filter candidates by school, course, skills, certifications, and verification status.</p></article><article><span>02</span><h3>Compare portfolios</h3><p>Review verified projects and supporting evidence side by side.</p></article><article><span>03</span><h3>Save and contact</h3><p>Build a shortlist and move qualified candidates forward with confidence.</p></article></div>
       </Reveal>
     </section>
   )
 }
 
+const fallbackPlans = [
+  { code: 'free-portfolio', audience: 'individual', name: 'Free Portfolio', billingInterval: 'none', amountMinor: 0, currency: 'PHP', features: ['Portfolio creation and public URL', 'Profile, skills, projects, and certification uploads', 'Canvas and Index templates'] },
+  { code: 'credenza-verified-monthly', audience: 'individual', name: 'Credenza Verified', billingInterval: 'monthly', amountMinor: 9900, currency: 'PHP', features: ['Project and certification verification', 'Admin review, feedback, and history', 'Credenza Verified badge and recruiter priority'] },
+  { code: 'credenza-verified-annual', audience: 'individual', name: 'Credenza Verified', billingInterval: 'annual', amountMinor: 99900, currency: 'PHP', features: ['Project and certification verification', 'Admin review, feedback, and history', 'Credenza Verified badge and recruiter priority'] },
+  { code: 'university-starter', audience: 'university', name: 'Starter', billingInterval: 'annual', amountMinor: 2500000, currency: 'PHP', features: ['Institution verification dashboard', 'Student verification queue', 'University reviewer accounts', 'Verified institution badge', 'Project and certification review tools', 'Verification analytics', 'Student employability reports'] },
+  { code: 'university-professional', audience: 'university', name: 'Professional', billingInterval: 'annual', amountMinor: 5000000, currency: 'PHP', features: ['Institution verification dashboard', 'Student verification queue', 'University reviewer accounts', 'Verified institution badge', 'Project and certification review tools', 'Verification analytics', 'Student employability reports'] },
+  { code: 'university-enterprise', audience: 'university', name: 'Enterprise', billingInterval: 'negotiable', amountMinor: null, currency: 'PHP', features: ['Institution verification dashboard', 'Student verification queue', 'University reviewer accounts', 'Verified institution badge', 'Project and certification review tools', 'Verification analytics', 'Student employability reports'] },
+  { code: 'recruiter-basic', audience: 'recruiter', name: 'Basic Recruiter', billingInterval: 'annual', amountMinor: 1500000, currency: 'PHP', features: ['Candidate search', 'Skill and verification filters', 'Save candidates', 'Candidate comparison tools', 'Verified project visibility', 'Recruiter analytics', 'Talent pipeline management'] },
+  { code: 'recruiter-professional', audience: 'recruiter', name: 'Professional Recruiter', billingInterval: 'annual', amountMinor: 3500000, currency: 'PHP', features: ['Candidate search', 'Skill and verification filters', 'Save candidates', 'Candidate comparison tools', 'Verified project visibility', 'Recruiter analytics', 'Talent pipeline management'] },
+  { code: 'recruiter-enterprise', audience: 'recruiter', name: 'Enterprise Recruiter', billingInterval: 'negotiable', amountMinor: null, currency: 'PHP', features: ['Candidate search', 'Skill and verification filters', 'Save candidates', 'Candidate comparison tools', 'Verified project visibility', 'Recruiter analytics', 'Talent pipeline management'] },
+]
+
 function PricingSection({ onCreatePortfolio }) {
-  const plans = [
-    { name: 'Revenue Model (Primary)', price: 'Freemium', detail: 'Give applicants and students a complete way to build and share a portfolio, while premium tools unlock as they grow.', features: ['Verified portfolio and public share link', 'Projects, skills, and profile uploads', 'Premium analytics, templates, and verification tools'] },
-    { name: 'Revenue Model (Secondary)', price: 'Subscription', detail: 'Offer institutions and teams recurring access to verification, portfolio review, and employability insights.', features: ['Institution dashboard and reviewer access', 'Verification workflow and credential records', 'Student participation and employability analytics'] },
+  const [audience, setAudience] = useState('individual')
+  const [plans, setPlans] = useState(fallbackPlans)
+
+  useEffect(() => {
+    let active = true
+    api.subscriptions.plans().then((result) => {
+      if (active && result.plans?.length) setPlans(result.plans)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
+
+  const visiblePlans = plans.filter((plan) => plan.audience === audience)
+  const audienceOptions = [
+    { id: 'individual', label: 'Individuals' },
+    { id: 'university', label: 'Universities' },
+    { id: 'recruiter', label: 'Recruiters' },
   ]
+  const heading = audience === 'individual' ? 'Free portfolio. Optional verification.' : audience === 'university' ? 'Verification for your students.' : 'Verified talent, in one search.'
+
+  function formattedPrice(plan) {
+    if (plan.amountMinor === null) return 'Negotiable'
+    if (plan.amountMinor === 0) return 'Free'
+    return `₱${(plan.amountMinor / 100).toLocaleString('en-PH')}`
+  }
+
+  function billingLabel(plan) {
+    if (plan.billingInterval === 'monthly') return '/ month'
+    if (plan.billingInterval === 'annual') return '/ year'
+    return plan.billingInterval === 'none' ? 'forever' : 'annual agreement'
+  }
+
   return (
     <section className="pricing-section section-shell" id="pricing" aria-labelledby="pricing-title">
-      <SectionHeading index="07 / PRICING" aside="Start with what you need" />
-      <Reveal className="pricing-heading"><h2 id="pricing-title">A fair model for <span>every stage.</span></h2></Reveal>
-      <div className="pricing-grid">{plans.map((plan) => <Reveal className="pricing-card" key={plan.name}><p className="plan-name">{plan.name}</p><p className="plan-price">{plan.price}</p><p className="plan-detail">{plan.detail}</p><ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul><button className="button button-primary" type="button" onClick={onCreatePortfolio}>{plan.name.startsWith('Revenue Model (Primary)') ? 'Create portfolio' : 'Request institution access'}<Icon name="arrow" /></button></Reveal>)}</div>
+      <SectionHeading index="06 / PRICING" aside="Credibility is the premium service" />
+      <Reveal className="pricing-heading"><h2 id="pricing-title">{heading}</h2><p>Every portfolio is free to create and share. Pay for verification, institutional review, or recruiter access.</p></Reveal>
+      <div className="pricing-audiences" role="tablist" aria-label="Subscription audience">{audienceOptions.map((option) => <button key={option.id} type="button" role="tab" aria-selected={audience === option.id} className={audience === option.id ? 'is-selected' : ''} onClick={() => setAudience(option.id)}>{option.label}</button>)}</div>
+      <div className="pricing-grid">{visiblePlans.map((plan) => <Reveal className="pricing-card" key={plan.code}><p className="plan-name">{plan.name}</p><p className="plan-price">{formattedPrice(plan)}<span>{billingLabel(plan)}</span></p><p className="plan-detail">{plan.audience === 'individual' && plan.amountMinor === 0 ? 'Build and share a complete portfolio at no cost. Verification is not included.' : plan.audience === 'individual' ? 'For independent applicants not covered by a partner university.' : plan.audience === 'university' ? 'Students receive verification privileges at no additional cost.' : 'Search, save, and compare candidates with verified evidence.'}</p><ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>{plan.audience === 'individual' ? <button className="button button-primary" type="button" onClick={onCreatePortfolio}>{plan.amountMinor === 0 ? 'Create free portfolio' : 'Request activation'}<Icon name="arrow" /></button> : <a className="button pricing-contact" href="mailto:2320633@ub.edu.ph?subject=Credenza%20subscription%20inquiry">Contact Credenza <Icon name="arrow" /></a>}</Reveal>)}</div>
+      <p className="pricing-process">University flow: subscription → student submits evidence → university reviews → verified badge issued.</p>
     </section>
   )
 }
@@ -277,9 +319,9 @@ function PricingSection({ onCreatePortfolio }) {
 function ContactSection() {
   return (
     <section className="contact-section section-shell" id="contact" aria-labelledby="contact-title">
-      <SectionHeading index="04 / CONTACT" aside="The next chapter is unwritten" />
-      <Reveal className="contact-content"><p className="eyebrow"><span className="status-light" />ROOM FOR ONE MORE GOOD IDEA</p><h2 id="contact-title">Let’s make<br /><span>something matter.</span></h2><p className="contact-note">No pitch deck required. Just say hello.</p></Reveal>
-      <ContactForm sectionId={null} />
+      <SectionHeading index="07 / CONTACT" aside="The next chapter is unwritten" />
+      <Reveal className="contact-content"><p className="eyebrow"><span className="status-light" />ROOM FOR ONE MORE GOOD IDEA</p><h2 id="contact-title">Let’s make<br /><span>something matter.</span></h2><p className="contact-note">No pitch deck required. Reach us at <a href="mailto:2320633@ub.edu.ph">2320633@ub.edu.ph</a>.</p></Reveal>
+      <ContactForm sectionId={null} kicker="" />
       <div className="contact-footer"><Brand footer /><span>SHOWCASE YOUR SKILLS. BUILD YOUR FUTURE.</span><span>© 2026 CREDENZA</span></div>
     </section>
   )
@@ -404,7 +446,7 @@ function App() {
       <CursorFollower />
       {!session?.user && <SiteHeader user={null} dashboardMode={false} onAuthRequest={setAuthMode} onDashboard={() => {}} onLogout={handleLogout} />}
       {siteMessage && <p className="site-notice" role="status" aria-live="polite">{siteMessage}</p>}
-      {session?.user ? (["mentor", "department", "university", "recruiter", "admin"].includes(session.user.role) ? <EcosystemWorkspace key={session.user.id} user={session.user} onBack={openPublicPage} onLogout={handleLogout} /> : <UserDashboard key={session.user.id} user={session.user} initialProfile={session.profile} onBack={openOwnPortfolio} onLogout={handleLogout} />) : (
+      {session?.user ? (session.user.role === 'admin' ? <AdminWorkspace key={session.user.id} user={session.user} onLogout={handleLogout} /> : ["mentor", "university", "recruiter"].includes(session.user.role) ? <EcosystemWorkspace key={session.user.id} user={session.user} onBack={openPublicPage} onLogout={handleLogout} /> : <UserDashboard key={session.user.id} user={session.user} initialProfile={session.profile} onBack={openOwnPortfolio} onLogout={handleLogout} />) : (
         <main id="top">
           <HeroSection onCreatePortfolio={() => setAuthMode('register')} profile={session?.profile} />
           <MotionTicker />

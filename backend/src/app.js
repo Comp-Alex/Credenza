@@ -11,6 +11,8 @@ import authRoutes from './routes/auth.js'
 import contactRoutes from './routes/contact.js'
 import portfolioRoutes from './routes/portfolio.js'
 import ecosystemRoutes from './routes/ecosystem.js'
+import subscriptionRoutes from './routes/subscriptions.js'
+import certificationRoutes from './routes/certifications.js'
 import { HttpError } from './utils/HttpError.js'
 
 export const app = express()
@@ -44,6 +46,8 @@ app.use('/api', portfolioRoutes)
 app.use('/api', contactRoutes)
 app.use('/api', ecosystemRoutes)
 app.use('/api', adminRoutes)
+app.use('/api', subscriptionRoutes)
+app.use('/api', certificationRoutes)
 app.use(notFound)
 app.use(errorHandler)
 

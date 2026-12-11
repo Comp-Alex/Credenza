@@ -111,7 +111,27 @@ export const api = {
     update: (id, skill) => request(`/skills/${encodeURIComponent(id)}`, { method: 'PUT', body: skill }),
     remove: (id) => request(`/skills/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   },
+  certifications: {
+    list: () => request('/certifications'),
+    create: (certification) => request('/certifications', { method: 'POST', body: certification }),
+    update: (id, certification) => request(`/certifications/${encodeURIComponent(id)}`, { method: 'PUT', body: certification }),
+    remove: (id) => request(`/certifications/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    requestVerification: (id) => request(`/certifications/${encodeURIComponent(id)}/verification`, { method: 'POST' }),
+  },
+  verification: {
+    history: () => request('/verification/history'),
+  },
+  subscriptions: {
+    plans: () => request('/subscriptions/plans'),
+    current: () => request('/subscriptions/me'),
+    request: (planCode, organizationName = '') => request('/subscriptions/requests', { method: 'POST', body: { planCode, organizationName } }),
+  },
   ecosystem: {
+    universityStudents: () => request('/university/students'),
+    enrollUniversityStudent: (email, organizationId) => request('/university/students', { method: 'POST', body: { email, ...(organizationId ? { organizationId } : {}) } }),
+    universityReviewers: () => request('/university/reviewers'),
+    addUniversityReviewer: (email, organizationId) => request('/university/reviewers', { method: 'POST', body: { email, ...(organizationId ? { organizationId } : {}) } }),
+    universityAnalytics: () => request('/university/analytics'),
     universityRequests: () => request('/university/verification-requests'),
     reviewRequest: (id, decision, notes = '') => request(`/university/verification-requests/${encodeURIComponent(id)}/review`, { method: 'POST', body: { decision, notes } }),
     candidates: (filters = {}) => {
@@ -122,7 +142,20 @@ export const api = {
       const suffix = params.toString() ? `?${params}` : ''
       return request(`/recruiters/candidates${suffix}`)
     },
+    savedCandidates: () => request('/recruiters/saved-candidates'),
+    updateCandidateStage: (id, stage) => request(`/recruiters/candidates/${encodeURIComponent(id)}/stage`, { method: 'PATCH', body: { stage } }),
+    removeSavedCandidate: (id) => request(`/recruiters/candidates/${encodeURIComponent(id)}/save`, { method: 'DELETE' }),
     saveCandidate: (id) => request(`/recruiters/candidates/${encodeURIComponent(id)}/save`, { method: 'POST' }),
+  },
+  admin: {
+    overview: () => request('/admin/overview'),
+    subscriptionRequests: () => request('/admin/subscription-requests'),
+    reviewSubscriptionRequest: (id, decision, notes = '', periodEnd) => request(`/admin/subscription-requests/${encodeURIComponent(id)}/review`, { method: 'POST', body: { decision, notes, ...(periodEnd ? { periodEnd } : {}) } }),
+    reviewVerificationRequest: (id, decision, notes = '') => request(`/admin/verification-requests/${encodeURIComponent(id)}/review`, { method: 'POST', body: { decision, notes } }),
+    accountStatus: (id, action) => request(`/admin/accounts/${encodeURIComponent(id)}/status`, { method: 'POST', body: { action } }),
+    accountRole: (id, role) => request(`/admin/accounts/${encodeURIComponent(id)}/role`, { method: 'POST', body: { role } }),
+    deleteAccount: (id) => request(`/admin/accounts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    auditLogs: (limit = 50, offset = 0) => request(`/admin/audit-logs?limit=${limit}&offset=${offset}`),
   },
   contact: {
     send: (message) => request('/contact', { method: 'POST', body: message }),

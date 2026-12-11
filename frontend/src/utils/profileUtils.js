@@ -23,7 +23,7 @@ export function validateProfile(profile) {
     if (!project.title?.trim()) return 'Give each project a title before saving.'
     if ((project.description || '').length > 600) return 'Keep project descriptions under 600 characters.'
     if (project.githubUrl && !isGithubUrl(project.githubUrl)) return 'Project links must point to github.com.'
-    if (project.screenshotUrl && !safeHttpUrl(project.screenshotUrl)) return 'Project screenshots must use an HTTP or HTTPS URL.'
+    if (project.screenshotUrl && !project.screenshotUrl.startsWith('data:image/') && !safeHttpUrl(project.screenshotUrl)) return 'Project screenshots must be an uploaded image or use an HTTP or HTTPS URL.'
   }
 
   if ((profile.skills || []).some((skill) => !skill.name?.trim())) return 'Give each skill a name before saving.'

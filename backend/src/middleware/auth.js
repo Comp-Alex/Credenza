@@ -13,7 +13,7 @@ export async function authenticate(request, response, next) {
     }
   }
   if (claims) {
-    const user = await knex('users').select('id', 'email', 'display_name', 'role').where({ id: claims.sub }).first()
+    const user = await knex('users').select('id', 'email', 'display_name', 'role', 'active', 'archived_at').where({ id: claims.sub }).first()
     if (user) {
       request.user = user
       return next()

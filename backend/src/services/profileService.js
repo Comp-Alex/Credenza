@@ -29,6 +29,7 @@ export async function saveProfile(userId, profile) {
       bio: profile.bio?.trim() || '',
       location: profile.location?.trim() || '',
       photo_url: profile.photoUrl?.trim() || '',
+      contact_email: profile.contactEmail?.trim() || '',
       updated_at: transaction.fn.now(),
     }
     const [user] = await transaction('users').where({ id: userId }).update(userFields).returning(['id', 'display_name', 'headline', 'bio', 'location', 'photo_url'])
@@ -52,6 +53,7 @@ export async function saveProfile(userId, profile) {
       bio: user.bio,
       location: user.location,
       photoUrl: user.photo_url,
+      contactEmail: user.contact_email || '',
       template: { id: template.id, name: template.name, settings: {} },
       templateName: template.name,
       projects: savedProjects.map((project) => ({ id: project.id, title: project.title, description: project.description, githubUrl: project.github_link, screenshotUrl: project.screenshot_url, verificationStatus: project.verification_status })),
