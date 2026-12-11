@@ -195,6 +195,8 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
       </header>
       {status.message && <p className={`dashboard-status ${status.type}`} role={status.type === 'error' ? 'alert' : 'status'}>{status.message}</p>}
 
+      {isUniversity && <nav className="workspace-section-nav" aria-label="University workspace sections"><a href="#university-overview">Overview</a><a href="#university-review">Review queue</a><a href="#university-people">People</a></nav>}
+
       {!hasOrganizationPlan ? (
         <section className="organization-subscription-gate">
           <p className="block-kicker">CREDENZA / {isUniversity ? 'UNIVERSITY' : 'RECRUITER'} PLAN</p>
@@ -205,15 +207,17 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
           {!isUniversity && <small>Plan enrollment is not open yet.</small>}
         </section>
       ) : <>
-      {isUniversity && <section className="ecosystem-role-summary"><article><span>Pending requests</span><strong>{requests.length}</strong></article><article><span>Verified institution badge</span><strong>Active</strong></article><article><span>Enrolled students</span><strong>{students.length}</strong></article></section>}
+      {isUniversity && <section id="university-overview" className="ecosystem-role-summary workspace-summary"><article><span>Pending requests</span><strong>{requests.length}</strong></article><article><span>Verified institution badge</span><strong>Active</strong></article><article><span>Enrolled students</span><strong>{students.length}</strong></article></section>}
       {isUniversity && universityHasReports && universityAnalytics && <section className="ecosystem-role-summary"><article><span>Verified projects</span><strong>{universityAnalytics.verifiedProjectCount}</strong></article><article><span>Verified certifications</span><strong>{universityAnalytics.verifiedCertificationCount}</strong></article><article><span>Students with verified evidence</span><strong>{universityAnalytics.studentsWithVerifiedEvidence}</strong></article></section>}
       {!isUniversity && recruiterHasAnalytics && <section className="ecosystem-role-summary"><article><span>Search results</span><strong>{candidates.length}</strong></article><article><span>Credenza Verified</span><strong>{candidates.filter((candidate) => candidate.credenzaVerified).length}</strong></article><article><span>Saved pipeline</span><strong>{savedCandidates.length}</strong></article></section>}
       {isUniversity ? (
-        <section className="review-queue">
+        <section id="university-review" className="review-queue">
+          <div id="university-people" className="university-people-panel">
           <form className="university-enrollment-form" onSubmit={enrollStudent}><label>Enroll student by account email<input type="email" value={studentEmail} required onChange={(event) => setStudentEmail(event.target.value)} placeholder="student@example.edu" /></label><button className="button button-primary" type="submit" disabled={busy}>Enroll student</button></form>
           {canManageReviewers && <form className="university-enrollment-form" onSubmit={addReviewer}><label>Add reviewer account by email<input type="email" value={reviewerEmail} required onChange={(event) => setReviewerEmail(event.target.value)} placeholder="reviewer@university.edu" /></label><button className="button button-primary" type="submit" disabled={busy}>Add reviewer</button></form>}
           {students.length > 0 && <p className="university-roster">Students receive verification through your active university subscription: {students.map((student) => student.displayName).join(', ')}</p>}
           {canManageReviewers && reviewers.length > 0 && <p className="university-roster">Reviewers: {reviewers.map((reviewer) => reviewer.displayName).join(', ')}</p>}
+          </div>
           {requests.length === 0 ? <div className="ecosystem-empty"><p className="block-kicker">QUEUE / CLEAR</p><h2>No requests awaiting review.</h2></div> : requests.map((request) => (
             <article className="review-card" key={request.id}>
               <div className="review-card-head"><div><p className="block-kicker">{request.studentName} / {request.certificationId ? 'CERTIFICATION' : 'PROJECT'}</p><h2>{request.projectTitle || request.certificationTitle}</h2></div><span className="verification-badge pending">Pending</span></div>

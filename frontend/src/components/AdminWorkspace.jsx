@@ -99,7 +99,9 @@ export default function AdminWorkspace({ onLogout }) {
       <header className="ecosystem-toolbar"><div><p className="block-kicker">CREDENZA / ADMINISTRATION</p><h1>System overview<span className="bio-period">.</span></h1></div><div className="ecosystem-actions"><button type="button" onClick={onLogout}>Log out</button></div></header>
       {status.message && <p className={`dashboard-status ${status.type}`}>{status.message}</p>}
 
-      <section className="admin-metrics" aria-label="Platform totals">
+      <nav className="workspace-section-nav admin-section-nav" aria-label="Administration sections"><a href="#admin-overview">Overview</a><a href="#admin-accounts">Accounts</a><a href="#admin-subscriptions">Subscriptions</a><a href="#admin-verifications">Verifications</a></nav>
+
+      <section id="admin-overview" className="admin-metrics" aria-label="Platform totals">
         <article><span>Accounts</span><strong>{data.overview.userCount}</strong></article>
         <article><span>Projects</span><strong>{data.overview.projectCount}</strong></article>
         <article><span>Skills</span><strong>{data.overview.skillCount}</strong></article>
@@ -107,12 +109,12 @@ export default function AdminWorkspace({ onLogout }) {
         <article><span>Audit events</span><strong>{data.overview.auditCount}</strong></article>
       </section>
 
-      <section className="admin-section">
+      <section id="admin-accounts" className="admin-section">
         <div className="admin-section-heading"><div><p className="block-kicker">01 / ACCOUNTS</p><h2>Registered users</h2></div><label>Search accounts<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, email, or role" /></label></div>
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th><th>Created</th></tr></thead><tbody>{users.map((account) => <tr key={account.id}><td><strong>{account.displayName || 'Unnamed account'}</strong></td><td>{account.email}</td><td><select className="admin-role-select" value={account.role} onChange={(event) => changeRole(account, event.target.value)}><option value="user">user</option><option value="student">student</option><option value="applicant">applicant</option><option value="mentor">mentor</option><option value="university">university</option><option value="recruiter">recruiter</option><option value="admin">admin</option></select></td><td><span className={`account-status ${account.archivedAt ? 'archived' : account.active ? 'active' : 'suspended'}`}>{account.archivedAt ? 'archived' : account.active ? 'active' : 'suspended'}</span></td><td><div className="admin-account-actions">{account.active ? <button type="button" onClick={() => changeStatus(account, 'suspend')}>Suspend</button> : <button type="button" onClick={() => changeStatus(account, 'restore')}>Restore</button>}<button type="button" onClick={() => changeStatus(account, 'archive')}>Archive</button><button type="button" className="danger" onClick={() => deleteAccount(account)}>Delete</button></div></td><td>{new Date(account.createdAt).toLocaleDateString()}</td></tr>)}</tbody></table>{users.length === 0 && <p className="ecosystem-empty">No accounts match this search.</p>}</div>
       </section>
 
-      <section className="admin-section">
+      <section id="admin-subscriptions" className="admin-section">
         <div className="admin-section-heading"><div><p className="block-kicker">02 / SUBSCRIPTIONS</p><h2>Plan requests</h2></div><p>Approve only after confirming payment outside Credenza.</p></div>
         {subscriptionRequests.length === 0 ? <p className="ecosystem-empty">No subscription requests are waiting for review.</p> : <div className="admin-request-grid">{subscriptionRequests.map((item) => <article className="admin-request-card" key={item.id}><div><span className="verification-badge pending">Pending</span><p className="block-kicker">{item.audience} / {item.role}</p></div><h3>{item.planName}</h3><p>{item.displayName} · {item.email}</p><p>{item.organizationName || 'Individual plan'}</p><small>{item.amountMinor === null ? 'Negotiable' : item.amountMinor === 0 ? 'Free' : `₱${(item.amountMinor / 100).toLocaleString('en-PH')}/${item.billingInterval === 'monthly' ? 'month' : 'year'}`}</small><div className="admin-account-actions"><button type="button" onClick={() => reviewSubscription(item, 'rejected')}>Reject</button><button type="button" onClick={() => reviewSubscription(item, 'approved')}>Confirm and activate</button></div></article>)}</div>}
       </section>
@@ -125,7 +127,7 @@ export default function AdminWorkspace({ onLogout }) {
         })}</div>}
       </section>
 
-      <section className="admin-section">
+      <section id="admin-verifications" className="admin-section">
         <div className="admin-section-heading"><div><p className="block-kicker">04 / VERIFICATIONS</p><h2>Independent applicant queue</h2></div></div>
         {data.requests.filter((item) => item.review_channel === 'admin').length === 0 ? <p className="ecosystem-empty">No independent verification requests are waiting for review.</p> : <div className="admin-request-grid">{data.requests.filter((item) => item.review_channel === 'admin' && item.status === 'pending').map((item) => <article className="admin-request-card" key={item.id}><div><span className={`verification-badge ${item.status}`}>{item.status}</span><p className="block-kicker">{item.user_name}</p></div><h3>{item.project_title || item.certification_title || 'Evidence'}</h3><p>{item.review_notes || 'Independent applicant submission'}</p><small>Requested {new Date(item.requested_at).toLocaleString()}</small><div className="admin-account-actions"><button type="button" onClick={() => reviewVerification(item, 'rejected')}>Reject</button><button type="button" onClick={() => reviewVerification(item, 'approved')}>Verify evidence</button></div></article>)}</div>}
       </section>

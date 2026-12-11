@@ -106,11 +106,14 @@ body.has-custom-cursor, body.has-custom-cursor a, body.has-custom-cursor button 
 .pricing-audiences button.is-selected { background: rgba(240, 199, 107, .14); color: var(--lime); }
 .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pricing-card { display: flex; flex-direction: column; min-height: 380px; }
-.pricing-card .plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 37px; }
+.pricing-card .plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 48px; }
 .pricing-card .plan-price span { color: #b49b7d; font: 10px var(--mono); letter-spacing: 0; }
 .pricing-card .plan-detail { min-height: 42px; color: #c5b29d; font-size: 11px; line-height: 1.6; }
 .pricing-card ul { flex: 1; }
 .pricing-card .button { width: fit-content; min-height: 42px; }
+.pricing-grid--university .pricing-card { min-height: 380px; }
+.pricing-grid--university .pricing-card:not(:first-child) { background: rgba(22, 9, 15, .46); }
+.pricing-grid--university .pricing-card--university { border-color: var(--line); }
 .pricing-contact { border: 1px solid var(--line); background: transparent; color: var(--lime); }
 .plan-availability { width: fit-content; margin: 0 0 12px; padding: 5px 7px; border: 1px solid rgba(240, 199, 107, .38); color: var(--lime); font: 8px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .pricing-contact:disabled { cursor: not-allowed; opacity: .7; }
