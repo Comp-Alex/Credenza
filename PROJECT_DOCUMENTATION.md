@@ -8,6 +8,10 @@ Credenza is a free digital portfolio platform for students, applicants, graduate
 
 Credenza helps users present their biography, skills, projects, certifications, and achievements in a shareable portfolio. Portfolio creation and sharing remain free. Verification is the paid service: Credenza reviews independent applicants, partner universities review sponsored students, and subscribed recruiters search and save candidates.
 
+## Paper Draft
+
+The academic-style system overview, subscription model, implementation status, evaluation scope, and limitations are documented in [PAPER_DRAFT.md](PAPER_DRAFT.md). It is based on the implemented and deployed system and does not claim unmeasured hiring or employment outcomes.
+
 ## Primary Users
 
 - Students and applicants
