@@ -8,7 +8,7 @@ function activeForCurrentPeriod(query) {
 }
 
 export async function listSubscriptionPlans(database = knex) {
-  const plans = await database('subscription_plans').select('code', 'audience', 'name', 'billing_interval as billingInterval', 'amount_minor as amountMinor', 'currency', 'features').where({ active: true }).orderBy('audience').orderBy('amount_minor')
+  const plans = await database('subscription_plans').select('code', 'audience', 'name', 'billing_interval as billingInterval', 'amount_minor as amountMinor', 'currency', 'features', 'available_for_signup as availableForSignup').where({ active: true }).orderBy('audience').orderBy('amount_minor')
   return plans
 }
 
@@ -69,7 +69,7 @@ export async function getSubscriptionSummary(userId, database = knex) {
   const [individual, memberships, verification, recruiter, latestRequest] = await Promise.all([
     database('subscriptions')
       .leftJoin('subscription_plans', 'subscription_plans.code', 'subscriptions.plan_code')
-      .select('subscriptions.plan_code as planCode', 'subscriptions.tier', 'subscriptions.status', 'subscriptions.current_period_end as currentPeriodEnd', 'subscription_plans.audience', 'subscription_plans.name', 'subscription_plans.billing_interval as billingInterval', 'subscription_plans.amount_minor as amountMinor', 'subscription_plans.currency')
+      .select('subscriptions.plan_code as planCode', 'subscriptions.tier', 'subscriptions.status', 'subscriptions.is_prototype as isPrototype', 'subscriptions.current_period_start as currentPeriodStart', 'subscriptions.current_period_end as currentPeriodEnd', 'subscription_plans.audience', 'subscription_plans.name', 'subscription_plans.billing_interval as billingInterval', 'subscription_plans.amount_minor as amountMinor', 'subscription_plans.currency')
       .where('subscriptions.user_id', userId).first(),
     database('organization_memberships')
       .join('organizations', 'organizations.id', 'organization_memberships.organization_id')
@@ -88,7 +88,7 @@ export async function getSubscriptionSummary(userId, database = knex) {
 
   return {
     portfolio: { plan: 'free-portfolio', status: 'active' },
-    individual: activeIndividual ? { planCode: individual.planCode, name: individual.name, status: individual.status, currentPeriodEnd: individual.currentPeriodEnd, billingInterval: individual.billingInterval, amountMinor: individual.amountMinor, currency: individual.currency } : null,
+    individual: activeIndividual ? { planCode: individual.planCode, name: individual.name, status: individual.status, isPrototype: individual.isPrototype, currentPeriodStart: individual.currentPeriodStart, currentPeriodEnd: individual.currentPeriodEnd, billingInterval: individual.billingInterval, amountMinor: individual.amountMinor, currency: individual.currency } : null,
     latestRequest: latestRequest || null,
     organizations: memberships.map((membership) => ({ organizationId: membership.organizationId, organizationName: membership.organizationName, type: membership.type, memberRole: membership.memberRole, planCode: membership.planCode, planName: membership.planName, subscriptionStatus: membership.subscriptionStatus })),
     verification: { enabled: verification.allowed, reviewChannel: verification.channel, sponsoredBy: partner ? partner.organizationName : null, planCode: verification.planCode },

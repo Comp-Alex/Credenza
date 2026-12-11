@@ -18,9 +18,9 @@ The React app uses `VITE_API_BASE_URL` (defaults to `/api`). Vite proxies this p
 | POST | `/api/skills` | Create a skill for the authenticated user |
 | PUT / DELETE | `/api/skills/:id` | Update or delete an owned skill |
 | PUT | `/api/profile` | Validate and atomically save profile, projects, skills, and template |
-| GET | `/api/subscriptions/plans` | List active plans and features |
+| GET | `/api/subscriptions/plans` | List active plans, features, and signup availability (`availableForSignup`) |
 | GET | `/api/subscriptions/me` | Return free portfolio, individual subscription, university sponsorship, and recruiter access |
-| POST | `/api/subscriptions/requests` | Request a plan; stays pending until an administrator confirms payment and activates it |
+| POST | `/api/subscriptions/requests` | Activate a prototype Credenza Verified plan for 30/365 days; university/recruiter plans return `409` while Coming Soon |
 | GET | `/api/certifications` | List the authenticated user's certification records and uploaded evidence |
 | POST | `/api/certifications` | Add a certification with a credential link or PDF/image evidence upload |
 | PUT / DELETE | `/api/certifications/:id` | Update or remove a draft certification |
@@ -47,6 +47,6 @@ All requests include cookies. The client sends the in-memory CSRF token in `X-CS
 
 The session response shape is `{ "user": { "id", "displayName", "email", "role" }, "profile": { "displayName", "headline", "bio", "location", "photoUrl", "template", "projects": [], "skills": [] } }`. Profile updates return `{ "profile": { ... } }`.
 
-All portfolio editing remains free. Verification mutations require an active Credenza Verified subscription or active student membership under a subscribed university. Recruiter search and save endpoints require an active recruiter organization subscription. University reviewers are scoped to students sponsored by their organization. Subscription request approval is manual; no payment is captured by these endpoints.
+All portfolio editing remains free. Verification mutations require an active Credenza Verified subscription or an active student membership under a subscribed university. In prototype mode, Credenza Verified requests activate immediately for 30 days monthly or 365 days annually, without payment; access is denied after `current_period_end`, while the admin subscription history remains. University/recruiter plan details and endpoints remain in the catalog for planning, but new organization sign-ups are marked Coming Soon and blocked by the plan availability gate. No payment is captured by these endpoints.
 
 Contact submissions are stored in PostgreSQL; no email delivery provider is configured. For cross-origin deployments, allow credentials only from configured `CLIENT_ORIGINS`. Validate authorization, CSRF, rate limits, and every submitted field on the server; client-side checks are for feedback, not a security boundary.

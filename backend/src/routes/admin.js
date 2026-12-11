@@ -56,13 +56,21 @@ router.post('/admin/verification-requests/:id/review', authenticate, requireRole
 })
 
 router.get('/admin/subscription-requests', authenticate, requireRole('admin'), async (_request, response) => {
-  const requests = await knex('subscription_requests')
-    .join('users', 'users.id', 'subscription_requests.user_id')
-    .join('subscription_plans', 'subscription_plans.code', 'subscription_requests.plan_code')
-    .select('subscription_requests.id', 'subscription_requests.plan_code as planCode', 'subscription_requests.organization_name as organizationName', 'subscription_requests.status', 'subscription_requests.review_notes as reviewNotes', 'subscription_requests.requested_at as requestedAt', 'users.id as userId', 'users.display_name as displayName', 'users.email', 'users.role', 'subscription_plans.name as planName', 'subscription_plans.audience', 'subscription_plans.billing_interval as billingInterval', 'subscription_plans.amount_minor as amountMinor', 'subscription_plans.currency')
-    .where({ 'subscription_requests.status': 'pending' })
-    .orderBy('subscription_requests.requested_at', 'asc')
-  response.json({ requests })
+  const [requests, prototypeSubscriptions] = await Promise.all([
+    knex('subscription_requests')
+      .join('users', 'users.id', 'subscription_requests.user_id')
+      .join('subscription_plans', 'subscription_plans.code', 'subscription_requests.plan_code')
+      .select('subscription_requests.id', 'subscription_requests.plan_code as planCode', 'subscription_requests.organization_name as organizationName', 'subscription_requests.status', 'subscription_requests.review_notes as reviewNotes', 'subscription_requests.requested_at as requestedAt', 'users.id as userId', 'users.display_name as displayName', 'users.email', 'users.role', 'subscription_plans.name as planName', 'subscription_plans.audience', 'subscription_plans.billing_interval as billingInterval', 'subscription_plans.amount_minor as amountMinor', 'subscription_plans.currency')
+      .where({ 'subscription_requests.status': 'pending' })
+      .orderBy('subscription_requests.requested_at', 'asc'),
+    knex('subscriptions')
+      .join('users', 'users.id', 'subscriptions.user_id')
+      .join('subscription_plans', 'subscription_plans.code', 'subscriptions.plan_code')
+      .select('subscriptions.id', 'subscriptions.status', 'subscriptions.is_prototype as isPrototype', 'subscriptions.current_period_start as periodStart', 'subscriptions.current_period_end as periodEnd', 'subscriptions.created_at as createdAt', 'users.id as userId', 'users.display_name as displayName', 'users.email', 'subscription_plans.name as planName', 'subscription_plans.code as planCode', 'subscription_plans.amount_minor as amountMinor', 'subscription_plans.billing_interval as billingInterval')
+      .where({ 'subscriptions.is_prototype': true })
+      .orderBy('subscriptions.current_period_start', 'desc'),
+  ])
+  response.json({ requests, prototypeSubscriptions })
 })
 
 router.post('/admin/subscription-requests/:id/review', authenticate, requireRole('admin'), [

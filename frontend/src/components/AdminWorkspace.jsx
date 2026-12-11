@@ -4,6 +4,7 @@ import { api } from '../api/client.js'
 export default function AdminWorkspace({ onLogout }) {
   const [data, setData] = useState(null)
   const [subscriptionRequests, setSubscriptionRequests] = useState([])
+  const [prototypeSubscriptions, setPrototypeSubscriptions] = useState([])
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState({ type: '', message: '' })
 
@@ -11,6 +12,7 @@ export default function AdminWorkspace({ onLogout }) {
     const [overview, subscriptions] = await Promise.all([api.admin.overview(), api.admin.subscriptionRequests()])
     setData(overview)
     setSubscriptionRequests(subscriptions.requests || [])
+    setPrototypeSubscriptions(subscriptions.prototypeSubscriptions || [])
   }
 
   async function changeStatus(account, action) {
@@ -79,6 +81,7 @@ export default function AdminWorkspace({ onLogout }) {
       if (active) {
         setData(overview)
         setSubscriptionRequests(subscriptions.requests || [])
+        setPrototypeSubscriptions(subscriptions.prototypeSubscriptions || [])
       }
     }).catch((error) => {
       if (active) setStatus({ type: 'error', message: error.message })
@@ -115,7 +118,15 @@ export default function AdminWorkspace({ onLogout }) {
       </section>
 
       <section className="admin-section">
-        <div className="admin-section-heading"><div><p className="block-kicker">03 / VERIFICATIONS</p><h2>Independent applicant queue</h2></div></div>
+        <div className="admin-section-heading"><div><p className="block-kicker">PROTOTYPE / CREDENZA VERIFIED</p><h2>Time-limited subscriptions</h2></div><p>No payment is collected; access expires automatically.</p></div>
+        {prototypeSubscriptions.length === 0 ? <p className="ecosystem-empty">No prototype subscriptions yet.</p> : <div className="admin-request-grid">{prototypeSubscriptions.map((item) => {
+          const active = item.status === 'active' && new Date(item.periodEnd) > new Date()
+          return <article className="admin-request-card" key={item.id}><div><span className={`account-status ${active ? 'active' : 'archived'}`}>{active ? 'active' : 'expired'}</span><p className="block-kicker">{item.role} / PROTOTYPE</p></div><h3>{item.planName}</h3><p>{item.displayName} · {item.email}</p><p>Started {new Date(item.periodStart).toLocaleDateString()}</p><small>{active ? 'Expires' : 'Expired'} {new Date(item.periodEnd).toLocaleString()}</small></article>
+        })}</div>}
+      </section>
+
+      <section className="admin-section">
+        <div className="admin-section-heading"><div><p className="block-kicker">04 / VERIFICATIONS</p><h2>Independent applicant queue</h2></div></div>
         {data.requests.filter((item) => item.review_channel === 'admin').length === 0 ? <p className="ecosystem-empty">No independent verification requests are waiting for review.</p> : <div className="admin-request-grid">{data.requests.filter((item) => item.review_channel === 'admin' && item.status === 'pending').map((item) => <article className="admin-request-card" key={item.id}><div><span className={`verification-badge ${item.status}`}>{item.status}</span><p className="block-kicker">{item.user_name}</p></div><h3>{item.project_title || item.certification_title || 'Evidence'}</h3><p>{item.review_notes || 'Independent applicant submission'}</p><small>Requested {new Date(item.requested_at).toLocaleString()}</small><div className="admin-account-actions"><button type="button" onClick={() => reviewVerification(item, 'rejected')}>Reject</button><button type="button" onClick={() => reviewVerification(item, 'approved')}>Verify evidence</button></div></article>)}</div>}
       </section>
     </main>

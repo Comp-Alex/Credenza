@@ -71,7 +71,7 @@ router.get('/university/reviewers', authenticate, requireRole('mentor', 'univers
   response.json({ reviewers })
 })
 
-router.post('/university/reviewers', authenticate, requireRole('mentor', 'university'), [
+router.post('/university/reviewers', authenticate, requireRole('university', 'admin'), [
   body('email').isEmail().normalizeEmail().withMessage("Enter the reviewer's account email."),
   body('organizationId').optional().isUUID().withMessage('Choose a valid university organization.'),
 ], validateRequest, async (request, response) => {

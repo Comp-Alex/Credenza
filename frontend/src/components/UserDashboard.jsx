@@ -153,7 +153,8 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
       await api.subscriptions.request(planCode)
       const result = await api.subscriptions.current()
       setSubscription(result.subscription)
-      setStatus({ type: 'success', message: 'Your request is pending admin review and payment confirmation.' })
+      const expiry = result.subscription?.individual?.currentPeriodEnd
+      setStatus({ type: 'success', message: expiry ? `Prototype Credenza Verified is active until ${new Date(expiry).toLocaleDateString()}. No payment was collected.` : 'Credenza Verified is active.' })
     } catch (error) {
       setStatus({ type: 'error', message: error.message })
     } finally {
@@ -240,7 +241,7 @@ export default function UserDashboard({ user, initialProfile, onBack, onLogout }
       {status.message && <p className={`dashboard-status ${status.type}`} role={status.type === 'error' ? 'alert' : 'status'} aria-live="polite">{status.message}</p>}
       <section className="subscription-access" aria-label="Portfolio and verification subscription">
         <div><p className="block-kicker">PORTFOLIO / FREE</p><h2>Portfolio creation is free.</h2><p>Profile, skills, projects, certifications, public sharing, and both templates are included.</p></div>
-        <div className="subscription-entitlement"><span>Verification access</span><strong>{subscription?.verification?.sponsoredBy ? `Partner university: ${subscription.verification.sponsoredBy}` : subscription?.individual?.name || 'Not active'}</strong>{subscription?.verification?.sponsoredBy && <small>Included through your university subscription.</small>}</div>
+        <div className="subscription-entitlement"><span>Verification access</span><strong>{subscription?.verification?.sponsoredBy ? `Partner university: ${subscription.verification.sponsoredBy}` : subscription?.individual?.name ? `${subscription.individual.name}${subscription.individual.isPrototype ? ' · Prototype' : ''}` : 'Not active'}</strong>{subscription?.verification?.sponsoredBy && <small>Included through your university subscription.</small>}{subscription?.individual?.currentPeriodEnd && <small>Access through {new Date(subscription.individual.currentPeriodEnd).toLocaleDateString()}.</small>}</div>
         {!subscription?.verification?.enabled && subscription?.latestRequest?.status === 'pending' && <p className="subscription-pending">{subscription.latestRequest.planCode} request awaiting review</p>}
         {!subscription?.verification?.enabled && subscription?.latestRequest?.status !== 'pending' && <div className="subscription-actions"><button type="button" className="button button-primary" disabled={subscriptionBusy} onClick={() => requestSubscription('credenza-verified-monthly')}>Credenza Verified · ₱99/month</button><button type="button" className="dashboard-secondary" disabled={subscriptionBusy} onClick={() => requestSubscription('credenza-verified-annual')}>₱999/year</button></div>}
       </section>

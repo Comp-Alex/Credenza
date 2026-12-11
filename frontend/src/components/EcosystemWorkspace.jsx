@@ -3,6 +3,7 @@ import { api } from '../api/client.js'
 
 export default function EcosystemWorkspace({ user, onBack, onLogout }) {
   const isUniversity = ['mentor', 'university', 'admin'].includes(user.role)
+  const canManageReviewers = ['university', 'admin'].includes(user.role)
   const [requests, setRequests] = useState([])
   const [candidates, setCandidates] = useState([])
   const [savedCandidates, setSavedCandidates] = useState([])
@@ -11,6 +12,8 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
   const [status, setStatus] = useState({ type: '', message: '' })
   const [busy, setBusy] = useState(false)
   const [subscription, setSubscription] = useState(null)
+  const [universityPlans, setUniversityPlans] = useState([])
+  const [universityPlanCode, setUniversityPlanCode] = useState('')
   const [organizationName, setOrganizationName] = useState('')
   const [studentEmail, setStudentEmail] = useState('')
   const [students, setStudents] = useState([])
@@ -40,6 +43,12 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
         const currentSubscription = subscriptionResult.subscription
         if (active) setSubscription(currentSubscription)
         if (isUniversity) {
+          const planResult = await api.subscriptions.plans()
+          const availablePlans = (planResult.plans || []).filter((plan) => plan.audience === 'university' && plan.availableForSignup)
+          if (active) {
+            setUniversityPlans(availablePlans)
+            setUniversityPlanCode((current) => current || availablePlans[0]?.code || '')
+          }
           const hasUniversityPlan = currentSubscription?.organizations?.some((organization) => organization.type === 'university' && ['owner', 'reviewer'].includes(organization.memberRole) && ['active', 'trialing'].includes(organization.subscriptionStatus))
           if (!hasUniversityPlan) return
           const [requestResult, studentResult, reviewerResult, analyticsResult] = await Promise.all([api.ecosystem.universityRequests(), api.ecosystem.universityStudents(), api.ecosystem.universityReviewers(), api.ecosystem.universityAnalytics()])
@@ -76,20 +85,6 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
   const recruiterHasAnalytics = hasRecruiterPlan
   const comparedCandidates = candidates.filter((candidate) => compareIds.includes(candidate.id))
 
-  async function requestOrganizationPlan(planCode) {
-    setBusy(true)
-    try {
-      await api.subscriptions.request(planCode, organizationName)
-      const result = await api.subscriptions.current()
-      setSubscription(result.subscription)
-      setStatus({ type: 'success', message: 'Your request is pending admin review and payment confirmation.' })
-    } catch (error) {
-      setStatus({ type: 'error', message: error.message })
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function enrollStudent(event) {
     event.preventDefault()
     setBusy(true)
@@ -117,6 +112,23 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
       setReviewers(result.reviewers || [])
       setReviewerEmail('')
       setStatus({ type: 'success', message: 'Reviewer added to your university account.' })
+    } catch (error) {
+      setStatus({ type: 'error', message: error.message })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function requestUniversityPlan(event) {
+    event.preventDefault()
+    setBusy(true)
+    setStatus({ type: '', message: '' })
+    try {
+      await api.subscriptions.request(universityPlanCode, organizationName.trim())
+      const result = await api.subscriptions.current()
+      setSubscription(result.subscription)
+      setOrganizationName('')
+      setStatus({ type: 'success', message: 'Your university plan request was sent for admin review.' })
     } catch (error) {
       setStatus({ type: 'error', message: error.message })
     } finally {
@@ -183,16 +195,25 @@ export default function EcosystemWorkspace({ user, onBack, onLogout }) {
       </header>
       {status.message && <p className={`dashboard-status ${status.type}`} role={status.type === 'error' ? 'alert' : 'status'}>{status.message}</p>}
 
-      {!hasOrganizationPlan ? <section className="organization-subscription-gate"><p className="block-kicker">CREDENZA / {isUniversity ? 'UNIVERSITY' : 'RECRUITER'} PLAN</p><h2>{isUniversity ? 'Verification for your students.' : 'Search verified talent.'}</h2><p>{isUniversity ? 'An annual university subscription includes reviewer seats and gives enrolled students verification at no extra cost.' : 'An annual recruiter subscription unlocks candidate search, verification filters, saved candidates, and verified project visibility.'}</p>{subscription?.latestRequest?.status === 'pending' ? <p className="subscription-pending">{subscription.latestRequest.planCode} request awaiting review</p> : <><label>Organization name<input value={organizationName} maxLength={160} required onChange={(event) => setOrganizationName(event.target.value)} placeholder={isUniversity ? 'University or college' : 'Company'} /></label><div className="organization-plan-options">{(isUniversity ? [{ code: 'university-starter', name: 'Starter', price: '₱25,000/year' }, { code: 'university-professional', name: 'Professional', price: '₱50,000/year' }, { code: 'university-enterprise', name: 'Enterprise', price: 'Negotiable' }] : [{ code: 'recruiter-basic', name: 'Basic Recruiter', price: '₱15,000/year' }, { code: 'recruiter-professional', name: 'Professional Recruiter', price: '₱35,000/year' }, { code: 'recruiter-enterprise', name: 'Enterprise Recruiter', price: 'Negotiable' }]).map((plan) => <button type="button" key={plan.code} disabled={busy || organizationName.trim().length < 2} onClick={() => requestOrganizationPlan(plan.code)}><strong>{plan.name}</strong><span>{plan.price}</span></button>)}</div><small>Plan requests are activated after external payment confirmation and admin review.</small></>}</section> : <>
+      {!hasOrganizationPlan ? (
+        <section className="organization-subscription-gate">
+          <p className="block-kicker">CREDENZA / {isUniversity ? 'UNIVERSITY' : 'RECRUITER'} PLAN</p>
+          <h2>{isUniversity ? 'University plans are available.' : 'Recruiter plans are coming soon.'}</h2>
+          <p>{isUniversity ? 'Request an institution plan to activate verification, reviewer accounts, and sponsored student access.' : 'Candidate search, verification filters, comparison, and pipeline tools are planned for recruiter subscriptions.'}</p>
+          {subscription?.latestRequest?.status === 'pending' ? <p className="subscription-pending">{subscription.latestRequest.planCode} request awaiting review</p> : isUniversity && user.role === 'university' ? universityPlans.length > 0 ? <form className="university-enrollment-form organization-plan-request" onSubmit={requestUniversityPlan}><label>University plan<select value={universityPlanCode} onChange={(event) => setUniversityPlanCode(event.target.value)} required>{universityPlans.map((plan) => <option key={plan.code} value={plan.code}>{plan.name} · {plan.amountMinor === null ? 'Negotiable' : `₱${(plan.amountMinor / 100).toLocaleString('en-PH')}/year`}</option>)}</select></label><label>Institution name<input value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} minLength={2} maxLength={160} required /></label><button className="button button-primary" type="submit" disabled={busy || !universityPlanCode}>{busy ? 'Submitting…' : 'Request plan'}</button></form> : <p className="subscription-pending">No university plans are open for requests right now.</p> : isUniversity ? <small>Plan requests can be submitted by university accounts. Ask your university administrator to request a plan.</small> : <div className="organization-plan-options">{[{ name: 'Basic Recruiter', price: '₱15,000/year' }, { name: 'Professional Recruiter', price: '₱35,000/year' }, { name: 'Enterprise Recruiter', price: 'Negotiable' }].map((plan) => <article key={plan.name}><strong>{plan.name}</strong><span>{plan.price}</span><small>Coming soon</small></article>)}</div>}
+          {isUniversity && user.role === 'university' && subscription?.latestRequest?.status !== 'pending' && <small>Requests are reviewed by Credenza administrators. Payment arrangements are handled separately.</small>}
+          {!isUniversity && <small>Plan enrollment is not open yet.</small>}
+        </section>
+      ) : <>
       {isUniversity && <section className="ecosystem-role-summary"><article><span>Pending requests</span><strong>{requests.length}</strong></article><article><span>Verified institution badge</span><strong>Active</strong></article><article><span>Enrolled students</span><strong>{students.length}</strong></article></section>}
       {isUniversity && universityHasReports && universityAnalytics && <section className="ecosystem-role-summary"><article><span>Verified projects</span><strong>{universityAnalytics.verifiedProjectCount}</strong></article><article><span>Verified certifications</span><strong>{universityAnalytics.verifiedCertificationCount}</strong></article><article><span>Students with verified evidence</span><strong>{universityAnalytics.studentsWithVerifiedEvidence}</strong></article></section>}
       {!isUniversity && recruiterHasAnalytics && <section className="ecosystem-role-summary"><article><span>Search results</span><strong>{candidates.length}</strong></article><article><span>Credenza Verified</span><strong>{candidates.filter((candidate) => candidate.credenzaVerified).length}</strong></article><article><span>Saved pipeline</span><strong>{savedCandidates.length}</strong></article></section>}
       {isUniversity ? (
         <section className="review-queue">
           <form className="university-enrollment-form" onSubmit={enrollStudent}><label>Enroll student by account email<input type="email" value={studentEmail} required onChange={(event) => setStudentEmail(event.target.value)} placeholder="student@example.edu" /></label><button className="button button-primary" type="submit" disabled={busy}>Enroll student</button></form>
-          <form className="university-enrollment-form" onSubmit={addReviewer}><label>Add reviewer account by email<input type="email" value={reviewerEmail} required onChange={(event) => setReviewerEmail(event.target.value)} placeholder="reviewer@university.edu" /></label><button className="button button-primary" type="submit" disabled={busy}>Add reviewer</button></form>
+          {canManageReviewers && <form className="university-enrollment-form" onSubmit={addReviewer}><label>Add reviewer account by email<input type="email" value={reviewerEmail} required onChange={(event) => setReviewerEmail(event.target.value)} placeholder="reviewer@university.edu" /></label><button className="button button-primary" type="submit" disabled={busy}>Add reviewer</button></form>}
           {students.length > 0 && <p className="university-roster">Students receive verification through your active university subscription: {students.map((student) => student.displayName).join(', ')}</p>}
-          {reviewers.length > 0 && <p className="university-roster">Reviewers: {reviewers.map((reviewer) => reviewer.displayName).join(', ')}</p>}
+          {canManageReviewers && reviewers.length > 0 && <p className="university-roster">Reviewers: {reviewers.map((reviewer) => reviewer.displayName).join(', ')}</p>}
           {requests.length === 0 ? <div className="ecosystem-empty"><p className="block-kicker">QUEUE / CLEAR</p><h2>No requests awaiting review.</h2></div> : requests.map((request) => (
             <article className="review-card" key={request.id}>
               <div className="review-card-head"><div><p className="block-kicker">{request.studentName} / {request.certificationId ? 'CERTIFICATION' : 'PROJECT'}</p><h2>{request.projectTitle || request.certificationTitle}</h2></div><span className="verification-badge pending">Pending</span></div>

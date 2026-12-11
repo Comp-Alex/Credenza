@@ -124,7 +124,7 @@ export const api = {
   subscriptions: {
     plans: () => request('/subscriptions/plans'),
     current: () => request('/subscriptions/me'),
-    request: (planCode, organizationName = '') => request('/subscriptions/requests', { method: 'POST', body: { planCode, organizationName } }),
+    request: (planCode, organizationName = '') => request('/subscriptions/requests', { method: 'POST', body: { planCode, ...(organizationName.trim() ? { organizationName: organizationName.trim() } : {}) } }),
   },
   ecosystem: {
     universityStudents: () => request('/university/students'),

@@ -14,7 +14,9 @@ The Vite dev server proxies `/api` to port 4000. In production, terminate TLS at
 
 ## Vercel
 
-This Express app also exports a default app from `src/app.js`, which Vercel detects when this folder is configured as the project's Root Directory. Use a managed PostgreSQL connection pooler and set `DATABASE_POOL_MAX=3` for serverless instances. Run migrations from CI or a trusted local environment before deployment; do not run them during function startup. Configure the frontend's exact origin in `CLIENT_ORIGINS` and use sibling custom domains for the frontend and API so `SameSite=Lax` cookies remain same-site.
+The repository's single Vercel project uses the root `api/index.js` entry point to serve this Express app alongside the static frontend. Use a managed PostgreSQL connection pooler and set `DATABASE_POOL_MAX=3` for serverless instances. Run migrations from CI or a trusted local environment before deployment; do not run them during function startup. Configure the exact site origin in `CLIENT_ORIGINS`; the frontend calls the API at same-origin `/api` so `SameSite=Lax` cookies work without a separate API domain.
+
+Credenza Verified uses prototype activation: individual requests activate immediately without payment, expire after 30 days monthly or 365 days annually, and are visible to admins with their expiry. University and recruiter plans remain visible in the catalog with `available_for_signup = false`; the API rejects new requests for those plans as Coming Soon. Existing active organization subscriptions and memberships continue to function.
 
 ## API surface
 
@@ -23,6 +25,8 @@ This Express app also exports a default app from `src/app.js`, which Vercel dete
 - `GET /api/templates`, `POST /api/user/template`
 - `GET /api/projects/:userId`, `POST /api/projects`, `PUT|DELETE /api/projects/:id`
 - `GET /api/skills/:userId`, `POST /api/skills`, `PUT|DELETE /api/skills/:id`
+- `GET /api/subscriptions/plans`, `GET /api/subscriptions/me`, `POST /api/subscriptions/requests`
+- `GET|POST /api/certifications`, `PUT|DELETE /api/certifications/:id`, `POST /api/certifications/:id/verification`
 - `PUT /api/profile`, `POST /api/contact`
 - `GET /api/admin/audit-logs` (admin only)
 

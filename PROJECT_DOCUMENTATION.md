@@ -2,11 +2,11 @@
 
 **Tagline:** Showcase Your Skills. Build Your Future.
 
-Credenza is a free digital portfolio platform for students, applicants, graduates, and early-career professionals. Its premium product is evidence-backed verification, delivered directly to independent applicants or through subscribed universities; recruiters subscribe for access to verified talent.
+Credenza is a free digital portfolio platform for students, applicants, graduates, and early-career professionals. Credenza Verified is the currently offered paid plan for independent applicants. University and recruiter subscription models remain in the catalog and product previews as future offerings marked Coming Soon.
 
 ## Project Overview
 
-Credenza helps users present their biography, skills, projects, certifications, and achievements in a shareable portfolio. Portfolio creation and sharing remain free. Verification is the paid service: Credenza reviews independent applicants, partner universities review sponsored students, and subscribed recruiters search and save candidates.
+Credenza helps users present their biography, skills, projects, certifications, and achievements in a shareable portfolio. Portfolio creation and sharing remain free. Credenza Verified provides admin-reviewed evidence verification for independent applicants. University-sponsored verification and paid recruiter access are planned offerings and are not currently open for new sign-ups.
 
 ## Paper Draft
 
@@ -48,7 +48,7 @@ The academic-style system overview, subscription model, implementation status, e
 - Reviewer notes and audit logging
 - Student verification privileges sponsored by an active university subscription
 
-### Recruiter Workspace
+### Recruiter Workspace (Coming Soon)
 
 - Subscription-gated candidate access
 - Candidate search
@@ -57,7 +57,7 @@ The academic-style system overview, subscription model, implementation status, e
 - Saved-candidate list
 - Verified project visibility and Credenza Verified priority ranking
 
-### University Workspace
+### University Workspace (Coming Soon)
 
 - Subscription-gated institution dashboard
 - Verification queue
@@ -108,10 +108,9 @@ The academic-style system overview, subscription model, implementation status, e
 
 ### Deployment
 
-- Vercel frontend project
-- Vercel serverless API project
+- One Vercel project builds the frontend and serves the Express API function
 - Neon managed PostgreSQL
-- Same-origin `/api` proxy routing
+- Same-origin `/api` routing
 
 ## Repository Structure
 
@@ -184,27 +183,25 @@ Every account can create and manage a portfolio at no cost, including public sha
 
 Independent applicants, graduates, freelancers, and professionals can request admin-reviewed project and certification verification for ₱99/month or ₱999/year. Active subscribers receive the Credenza Verified badge, verified portfolio status, priority recruiter visibility, reviewer feedback, and verification history.
 
-### University Subscriptions
+### Planned University Subscriptions (Coming Soon)
 
-Universities pay annually: Starter ₱25,000, Professional ₱50,000, or Enterprise at negotiated pricing. The subscription includes an institution dashboard, reviewer accounts, student verification queue, project and certification review, analytics, and employability reports. Enrolled students receive verification privileges at no additional cost.
+Planned annual pricing is Starter ₱25,000, Professional ₱50,000, or Enterprise at negotiated pricing. The planned subscription includes an institution dashboard, reviewer accounts, student verification queue, project and certification review, analytics, and employability reports. Enrolled students are intended to receive verification privileges at no additional cost. These plans remain visible for planning but are marked Coming Soon and cannot currently be requested.
 
-University verification flow: subscription → student submits evidence → university reviews submission → verified badge issued.
+Planned university verification flow: subscription → student submits evidence → university reviews submission → verified badge issued.
 
-### Recruiter Subscriptions
+### Planned Recruiter Subscriptions (Coming Soon)
 
-Recruiters and companies pay annually: Basic Recruiter ₱15,000, Professional Recruiter ₱35,000, or Enterprise Recruiter at negotiated pricing. All recruiter subscriptions unlock candidate search, skill and verification filters, saved candidates, candidate comparison, verified project visibility, recruiter analytics, and talent pipeline management.
+Planned annual pricing is Basic Recruiter ₱15,000, Professional Recruiter ₱35,000, or Enterprise Recruiter at negotiated pricing. Planned features include candidate search, skill and verification filters, saved candidates, candidate comparison, verified project visibility, recruiter analytics, and talent pipeline management. These plans remain documented and visible as Coming Soon; new subscription requests are disabled.
 
-### Revenue Priorities
+### Current and Planned Revenue
 
-1. University subscriptions
-2. Recruiter subscriptions
-3. Credenza Verified applicant subscriptions
+The current paid plan is Credenza Verified for independent applicants at ₱99/month or ₱999/year. University subscriptions and recruiter subscriptions are future revenue models and are not currently available for sign-up.
 
 Future opportunities include AI portfolio review, QR portfolio sharing, premium analytics, enterprise integrations, LMS integrations, and CHED integrations. These are roadmap items, not current plan entitlements.
 
 ### Subscription Operations
 
-The database stores the catalog, account or organization subscriptions, organization memberships, and pending plan requests. Current activation is an admin workflow after payment is confirmed outside the platform. No checkout or recurring payment is represented as live until a payment provider, webhook signing secret, and Vercel environment configuration are set up.
+The database stores the catalog, plan sign-up availability, account or organization subscriptions, organization memberships, and subscription history. In prototype mode, Credenza Verified activates immediately without payment for 30 days monthly or 365 days annually. The admin console displays each prototype subscriber, status, and expiry; verification access expires automatically. University and recruiter plan requests are rejected as Coming Soon; existing active entitlements continue to work. No payment is captured, and production billing is not integrated.
 
 ## Public Contact
 
@@ -348,8 +345,8 @@ npm run build
 
 ## Live Deployment
 
-- Frontend: https://credenza-studio.vercel.app
-- API: https://credenza-api.vercel.app
+- Application and API: https://credenza-studio.vercel.app
+- API base path: `/api`
 - Database: Neon PostgreSQL
 
 ## Current MVP Status
